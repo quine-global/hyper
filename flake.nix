@@ -1,14 +1,15 @@
 {
   # Hyper for Windows, built reproducibly on Linux (quine-global/charter, M4):
-  #   nix build .#win-unpacked        # x86_64-linux builders
-  # gives result/win-unpacked (Hyper.exe and everything beside it) and
-  # result/files.sha256, a hash for every file; anyone building the same
-  # commit should get the same.
+  #   nix build .#windows        # x86_64-linux builders
+  # gives result/Hyper-<version>.exe (one installer for x64 and arm64, as
+  # releases are), result/SHA256SUMS, the unpacked apps (win-unpacked,
+  # win-arm64-unpacked) and a hash for each of their files. Anyone building
+  # the same commit should get the same. docs/reproducible-windows.md.
   #
   # Every input is pinned: nixpkgs by flake.lock; pnpm by package.json's
   # packageManager hash; both lockfiles' dependencies as fixed-output
-  # fetches; Electron's Windows zip and headers by Electron's SHASUMS256.
-  # Native modules are compiled with zig, not MSVC (see nix/native-modules.sh).
+  # fetches; Electron's Windows zips and headers by Electron's SHASUMS256.
+  # Native modules are compiled with zig, not MSVC (nix/native-modules.sh).
   # ConPTY only (no winpty), and no custom V8 snapshot, for now.
   description = "Hyper, a terminal built on web technologies";
 
@@ -47,10 +48,16 @@
 
       # From https://github.com/electron/electron/releases/download/v38.6.0/SHASUMS256.txt
       # and https://electronjs.org/headers/v38.6.0/SHASUMS256.txt.
-      electronZip = pkgs.fetchurl {
-        url = "https://github.com/electron/electron/releases/download/v${electronVersion}/electron-v${electronVersion}-win32-x64.zip";
-        sha256 = "ab242952033b9c3f1409b0ac6abab5fc0ae1fdf32648e4048d4b642f9a750dc1";
+      electronZip = arch: sha256: pkgs.fetchurl {
+        url = "https://github.com/electron/electron/releases/download/v${electronVersion}/electron-v${electronVersion}-win32-${arch}.zip";
+        inherit sha256;
       };
+      # electronDist as a folder: electron-builder takes each architecture's
+      # zip from it by its usual name.
+      electronDist = pkgs.linkFarm "electron-v${electronVersion}-win32" [
+        { name = "electron-v${electronVersion}-win32-x64.zip"; path = electronZip "x64" "ab242952033b9c3f1409b0ac6abab5fc0ae1fdf32648e4048d4b642f9a750dc1"; }
+        { name = "electron-v${electronVersion}-win32-arm64.zip"; path = electronZip "arm64" "140f73a3f0ec97e8e595809f519ba801ed76c928a6578f0aa11ec10863022f50"; }
+      ];
       electronHeaders = pkgs.fetchurl {
         url = "https://electronjs.org/headers/v${electronVersion}/node-v${electronVersion}-headers.tar.gz";
         sha256 = "a146c45fa854faf704b8605b08ee357afed58653907b129a8088c5b6cc35a379";
@@ -92,16 +99,19 @@
     in
     {
       packages.${system} = rec {
-        win-unpacked = pkgs.stdenv.mkDerivation {
-          pname = "hyper-win-unpacked";
+        windows = pkgs.stdenv.mkDerivation {
+          pname = "hyper-windows";
           version = pkgJson.version;
           inherit src;
           pnpmDeps = rootDeps;
-          nativeBuildInputs = [ nodejs pnpm pkgs.pnpmConfigHook pkgs.zig_0_16 pkgs.python3 pkgs.zstd pkgs.sqlite ];
+          nativeBuildInputs = [ nodejs pnpm pkgs.pnpmConfigHook pkgs.zig_0_16 pkgs.python3 pkgs.zstd pkgs.sqlite pkgs.p7zip ];
           env = {
             CI = "1";
             HUSKY = "0";
             ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+            ELECTRON_BUILDER_NSIS_DIR = "${nsisDir}";
+            # 7-Zip built from source, instead of electron-builder downloading its own.
+            ELECTRON_BUILDER_7ZIP_PATH = "${pkgs.p7zip}/bin/7za";
           };
           buildPhase = ''
             runHook preBuild
@@ -122,7 +132,7 @@
             (cd target && pnpm install --offline --ignore-scripts --frozen-lockfile \
               --store-dir "$appStore" --config.package-import-method=clone-or-copy)
 
-            # Native modules for Windows, with zig.
+            # Native modules for Windows, x64 and arm64, with zig.
             mkdir -p $TMPDIR/headers && tar -xzf ${electronHeaders} -C $TMPDIR/headers
             bash nix/native-modules.sh target/node_modules $TMPDIR/headers/node_headers/include/node $TMPDIR/native
 
@@ -131,43 +141,14 @@
             pnpm run generate-schema
             pnpm run build
 
-            pnpm exec electron-builder --win --x64 --dir -p never \
-              -c.npmRebuild=false -c.electronDist=${electronZip}
-            runHook postBuild
-          '';
-          installPhase = ''
-            mkdir -p $out
-            cp -a dist/win-unpacked $out/
-            (cd $out/win-unpacked && find . -type f | LC_ALL=C sort | xargs sha256sum) > $out/files.sha256
-          '';
-          dontFixup = true; # Windows binaries: nothing for Linux tools to patch or strip
-        };
-
-        # The NSIS installer (x64 only for now), made from win-unpacked above.
-        installer = pkgs.stdenv.mkDerivation {
-          pname = "hyper-win-installer";
-          version = pkgJson.version;
-          inherit src;
-          pnpmDeps = rootDeps;
-          nativeBuildInputs = [ nodejs pnpm pkgs.pnpmConfigHook pkgs.p7zip ];
-          env = {
-            CI = "1";
-            HUSKY = "0";
-            ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
-            ELECTRON_BUILDER_NSIS_DIR = "${nsisDir}";
-            # 7-Zip built from source, instead of electron-builder downloading its own.
-            ELECTRON_BUILDER_7ZIP_PATH = "${pkgs.p7zip}/bin/7za";
-
-          };
-          buildPhase = ''
-            runHook preBuild
-            # The app's manifest into target/, where electron-builder reads it.
-            pnpm exec webpack --config-name hyper-app
-
-            # electron-builder makes the uninstaller by running an installer
-            # under Wine on Linux; on macOS it reads it out of that installer
-            # (UninstallerReader) instead. That works anywhere: use it here too.
-            # (An upstream change to propose: the reader on every non-Windows host.)
+            # electron-builder, patched (each to propose upstream):
+            # - the uninstaller: on Linux it runs an installer under Wine to make
+            #   it; on macOS it reads it out of that installer (UninstallerReader)
+            #   instead, which works anywhere;
+            # - the NSIS script header's parts were added in parallel and
+            #   appended as each finished, so their order (and the dialogs'
+            #   numbering in the installer) changed between builds: one at a
+            #   time, in order.
             t=node_modules/app-builder-lib/out/targets/nsis/NsisTarget.js
             chmod u+w $t
             substituteInPlace $t \
@@ -178,14 +159,9 @@
                              'taskManager.add(() => (0, nsisLang_1.addCustomMessageFileInclude)("assistedMessages.yml", packager, scriptGenerator, langConfigurator));' \
               --replace-fail 'const taskManager = new builder_util_1.AsyncTaskManager(packager.info.cancellationToken);' \
                              'const taskManager = { tasks: [], add(f) { this.tasks.push(f); }, async awaitTasks() { for (const t of this.tasks) await t(); } };'
-            # The script header's parts used to be added in parallel, each
-            # appended when done: their order (and so the dialogs' numbering in
-            # the installer) changed from build to build. One at a time, in
-            # order, here. (Also to propose upstream.)
-
-            # temp-file names electron-builder's temporary folder at random
-            # (mkdtemp), and that name reaches the NSIS script: a fixed one here,
-            # where nothing else shares the folder.
+            # - temp-file names electron-builder's temporary folder at random
+            #   (mkdtemp), and that name reaches the NSIS script: a fixed one,
+            #   since nothing else shares the sandbox's folder.
             n=0
             for f in $(find node_modules -path '*/temp-file/out/main.js'); do
               chmod u+w $f
@@ -200,26 +176,30 @@
             7za x -o$TMPDIR/nsis-resources ${nsisResources} >/dev/null
             export ELECTRON_BUILDER_NSIS_RESOURCES_DIR=$TMPDIR/nsis-resources
 
-            # The installer archives files with their times: make them fixed.
-            cp -r ${win-unpacked}/win-unpacked $TMPDIR/app
-            chmod -R u+w $TMPDIR/app
-            find $TMPDIR/app -exec touch -h -d @$SOURCE_DATE_EPOCH {} +
-
-            # Unsigned: no certificate here, and electron-builder would fetch its
-            # signing tools. Authenticode signing is a separate, later step.
-            pnpm exec electron-builder --win nsis --x64 --prepackaged $TMPDIR/app -p never \
-              -c.npmRebuild=false -c.win.signExecutable=false \
-              -c.nsis.warningsAsErrors=false # NSIS 3.12's Korean strings lack one; it falls back to English
+            # Both architectures and the installer in one run, as releases are
+            # made. Unsigned: no certificate here, and electron-builder would
+            # fetch its signing tools; signing is a separate step. NSIS 3.12's
+            # Korean strings lack one, which falls back to English: a warning.
+            pnpm exec electron-builder --win nsis --x64 --arm64 -p never \
+              -c.npmRebuild=false -c.electronDist=${electronDist} \
+              -c.win.signExecutable=false -c.nsis.warningsAsErrors=false
             runHook postBuild
           '';
           installPhase = ''
             mkdir -p $out
             cp dist/*.exe $out/
             (cd $out && sha256sum *.exe) > $out/SHA256SUMS
+            for d in win-unpacked win-arm64-unpacked; do
+              cp -a dist/$d $out/
+              (cd $out/$d && find . -type f | LC_ALL=C sort | xargs sha256sum) > $out/$d.sha256
+            done
           '';
-          dontFixup = true;
+          dontFixup = true; # Windows binaries: nothing for Linux tools to patch or strip
         };
-        default = win-unpacked;
+        # Older names for the same build.
+        installer = windows;
+        win-unpacked = windows;
+        default = windows;
       };
     };
 }
