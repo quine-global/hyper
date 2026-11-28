@@ -56,6 +56,21 @@ jobs:
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4
         with: {name: windows, path: dist/*.exe}
 
+  # The same Windows installer (x64 and arm64), built reproducibly with Nix
+  # on Linux: docs/reproducible-windows.md. Its SHA256SUMS, in the log, is
+  # what anyone rebuilding this commit should get. Not in releases yet (no
+  # artifact: draft-release uploads every artifact, and the names clash).
+  windows-reproducible:
+    name: Windows (reproducible)
+    runs-on: runner-x86-linux # host mode, NixOS
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          nix --extra-experimental-features 'nix-command flakes' build .#windows -L --out-link result
+          cat result/SHA256SUMS
+          sha256sum result/win-unpacked.sha256 result/win-arm64-unpacked.sha256
+
   # GitHub, not the forge, is where people download Hyper.
   draft-release:
     if: startsWith(github.ref, 'refs/tags/v')
