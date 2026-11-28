@@ -1718,7 +1718,7 @@ packages:
     engines: {node: '>= 4.0.0'}
 
   ava@https://codeload.github.com/quine-global/ava/tar.gz/ad77c3bc92de51a3436c1be1acbb3da594e3251e:
-    resolution: {tarball: https://codeload.github.com/quine-global/ava/tar.gz/ad77c3bc92de51a3436c1be1acbb3da594e3251e}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/quine-global/ava/tar.gz/ad77c3bc92de51a3436c1be1acbb3da594e3251e}
     version: 7.0.0
     engines: {node: ^20.19 || ^22.20 || ^24.12 || >=25}
     hasBin: true
@@ -2330,7 +2330,7 @@ packages:
     hasBin: true
 
   electron-link@https://codeload.github.com/quine-global/electron-link/tar.gz/10fc13cb91f08e3b2a2f791125509db4d84530ff:
-    resolution: {tarball: https://codeload.github.com/quine-global/electron-link/tar.gz/10fc13cb91f08e3b2a2f791125509db4d84530ff}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/quine-global/electron-link/tar.gz/10fc13cb91f08e3b2a2f791125509db4d84530ff}
     version: 0.7.0
 
   electron-mksnapshot@41.5.0:
@@ -3764,7 +3764,7 @@ packages:
     resolution: {integrity: sha512-pEk4ECWQXV6z2zjhRZUongnLJNUeGQJ3w6OQ5ctGwD+i5o93qjRQUk2Rt6VdNeu3sEP0AB4LcfvdebpxBRVr4g==}
 
   mousetrap@https://codeload.github.com/chabou/mousetrap/tar.gz/c95eeeaafba1131dd8d35bc130d4a79b2ff9261a:
-    resolution: {tarball: https://codeload.github.com/chabou/mousetrap/tar.gz/c95eeeaafba1131dd8d35bc130d4a79b2ff9261a}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/chabou/mousetrap/tar.gz/c95eeeaafba1131dd8d35bc130d4a79b2ff9261a}
     version: 1.6.1
 
   mri@1.1.4:
