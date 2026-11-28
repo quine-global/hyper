@@ -55,13 +55,40 @@
         url = "https://electronjs.org/headers/v${electronVersion}/node-v${electronVersion}-headers.tar.gz";
         sha256 = "a146c45fa854faf704b8605b08ee357afed58653907b129a8088c5b6cc35a379";
       };
+      # electron-builder's NSIS plugins (prebuilt DLLs), pinned in its code
+      # (app-builder-lib/out/targets/nsis/nsisUtil.js).
+      nsisResources = pkgs.fetchurl {
+        url = "https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-resources-3.4.1/nsis-resources-3.4.1.7z";
+        sha256 = "593a9a92ef958321293ac6a2ee61e64bf1bd543142a5bd6b3d310709cc924103";
+      };
+      # NSIS built from source, laid out as electron-builder expects of
+      # ELECTRON_BUILDER_NSIS_DIR: linux/makensis, with Stubs, Plugins and
+      # Include beside it.
+      # electron-builder's own NSIS bundle, pinned in the same file: only for
+      # elevate.exe (prebuilt), which its installers use to ask for admin rights.
+      nsisBundle = pkgs.fetchurl {
+        url = "https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z";
+        sha256 = "9877df902530f96357d13a7a31ae2b9df67f48b11ffc9a1700a7c961574ec5fa";
+      };
+      nsisDir = pkgs.runCommand "nsis-for-electron-builder" { nativeBuildInputs = [ pkgs.p7zip ]; } ''
+        mkdir -p $out/linux
+        ln -s ${pkgs.nsis}/share/nsis/* $out/
+        ln -s ${pkgs.nsis}/bin/makensis $out/linux/makensis
+        7za e -o$out ${nsisBundle} elevate.exe -r >/dev/null
+        test -f $out/elevate.exe
+      '';
+      # The repository without the flake itself, so editing it doesn't rebuild the app.
+      src = lib.fileset.toSource {
+        root = ./.;
+        fileset = lib.fileset.difference ./. (lib.fileset.unions [ ./flake.nix ./flake.lock ]);
+      };
     in
     {
       packages.${system} = rec {
         win-unpacked = pkgs.stdenv.mkDerivation {
           pname = "hyper-win-unpacked";
           version = pkgJson.version;
-          src = self;
+          inherit src;
           pnpmDeps = rootDeps;
           nativeBuildInputs = [ nodejs pnpm pkgs.pnpmConfigHook pkgs.zig_0_16 pkgs.python3 pkgs.zstd pkgs.sqlite ];
           env = {
@@ -107,6 +134,70 @@
             (cd $out/win-unpacked && find . -type f | LC_ALL=C sort | xargs sha256sum) > $out/files.sha256
           '';
           dontFixup = true; # Windows binaries: nothing for Linux tools to patch or strip
+        };
+
+        # The NSIS installer (x64 only for now), made from win-unpacked above.
+        installer = pkgs.stdenv.mkDerivation {
+          pname = "hyper-win-installer";
+          version = pkgJson.version;
+          inherit src;
+          pnpmDeps = rootDeps;
+          nativeBuildInputs = [ nodejs pnpm pkgs.pnpmConfigHook pkgs.p7zip ];
+          env = {
+            CI = "1";
+            HUSKY = "0";
+            ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+            ELECTRON_BUILDER_NSIS_DIR = "${nsisDir}";
+            # 7-Zip built from source, instead of electron-builder downloading its own.
+            ELECTRON_BUILDER_7ZIP_PATH = "${pkgs.p7zip}/bin/7za";
+
+          };
+          buildPhase = ''
+            runHook preBuild
+            # The app's manifest into target/, where electron-builder reads it.
+            pnpm exec webpack --config-name hyper-app
+
+            # electron-builder makes the uninstaller by running an installer
+            # under Wine on Linux; on macOS it reads it out of that installer
+            # (UninstallerReader) instead. That works anywhere: use it here too.
+            # (An upstream change to propose: the reader on every non-Windows host.)
+            t=node_modules/app-builder-lib/out/targets/nsis/NsisTarget.js
+            chmod u+w $t
+            substituteInPlace $t \
+              --replace-fail 'if ((0, macosVersion_1.isMacOsCatalina)()) {' 'if (process.platform !== "win32") {' \
+              --replace-fail 'taskManager.addTask((0, nsisLang_1.addCustomMessageFileInclude)("messages.yml", packager, scriptGenerator, langConfigurator));' \
+                             'taskManager.add(() => (0, nsisLang_1.addCustomMessageFileInclude)("messages.yml", packager, scriptGenerator, langConfigurator));' \
+              --replace-fail 'taskManager.addTask((0, nsisLang_1.addCustomMessageFileInclude)("assistedMessages.yml", packager, scriptGenerator, langConfigurator));' \
+                             'taskManager.add(() => (0, nsisLang_1.addCustomMessageFileInclude)("assistedMessages.yml", packager, scriptGenerator, langConfigurator));' \
+              --replace-fail 'const taskManager = new builder_util_1.AsyncTaskManager(packager.info.cancellationToken);' \
+                             'const taskManager = { tasks: [], add(f) { this.tasks.push(f); }, async awaitTasks() { for (const t of this.tasks) await t(); } };'
+            # The script header's parts used to be added in parallel, each
+            # appended when done: their order (and so the dialogs' numbering in
+            # the installer) changed from build to build. One at a time, in
+            # order, here. (Also to propose upstream.)
+
+            mkdir -p $TMPDIR/nsis-resources
+            7za x -o$TMPDIR/nsis-resources ${nsisResources} >/dev/null
+            export ELECTRON_BUILDER_NSIS_RESOURCES_DIR=$TMPDIR/nsis-resources
+
+            # The installer archives files with their times: make them fixed.
+            cp -r ${win-unpacked}/win-unpacked $TMPDIR/app
+            chmod -R u+w $TMPDIR/app
+            find $TMPDIR/app -exec touch -h -d @$SOURCE_DATE_EPOCH {} +
+
+            # Unsigned: no certificate here, and electron-builder would fetch its
+            # signing tools. Authenticode signing is a separate, later step.
+            pnpm exec electron-builder --win nsis --x64 --prepackaged $TMPDIR/app -p never \
+              -c.npmRebuild=false -c.win.signExecutable=false \
+              -c.nsis.warningsAsErrors=false # NSIS 3.12's Korean strings lack one; it falls back to English
+            runHook postBuild
+          '';
+          installPhase = ''
+            mkdir -p $out
+            cp dist/*.exe $out/
+            (cd $out && sha256sum *.exe) > $out/SHA256SUMS
+          '';
+          dontFixup = true;
         };
         default = win-unpacked;
       };
