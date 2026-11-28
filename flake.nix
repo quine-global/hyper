@@ -73,7 +73,14 @@
       nsisDir = pkgs.runCommand "nsis-for-electron-builder" { nativeBuildInputs = [ pkgs.p7zip ]; } ''
         mkdir -p $out/linux
         ln -s ${pkgs.nsis}/share/nsis/* $out/
-        ln -s ${pkgs.nsis}/bin/makensis $out/linux/makensis
+        # NSIS stores each packaged file's modification time unless told not
+        # to; electron-builder makes some of them (the app archive, the
+        # uninstaller) during the build. SetDateSave off, before its script.
+        cat > $out/linux/makensis <<EOF
+        #!${pkgs.runtimeShell}
+        exec ${pkgs.nsis}/bin/makensis "-XSetDateSave off" "\$@"
+        EOF
+        chmod +x $out/linux/makensis
         7za e -o$out ${nsisBundle} elevate.exe -r >/dev/null
         test -f $out/elevate.exe
       '';
@@ -175,6 +182,19 @@
             # appended when done: their order (and so the dialogs' numbering in
             # the installer) changed from build to build. One at a time, in
             # order, here. (Also to propose upstream.)
+
+            # temp-file names electron-builder's temporary folder at random
+            # (mkdtemp), and that name reaches the NSIS script: a fixed one here,
+            # where nothing else shares the folder.
+            n=0
+            for f in $(find node_modules -path '*/temp-file/out/main.js'); do
+              chmod u+w $f
+              substituteInPlace $f --replace-fail \
+                'fs_extra_1.mkdtemp(path.join(systemTmpDir, "t-"))' \
+                'fs_extra_1.mkdir(path.join(systemTmpDir, "t-build"), { recursive: true }).then(() => path.join(systemTmpDir, "t-build"))'
+              n=$((n + 1))
+            done
+            [ $n -gt 0 ]
 
             mkdir -p $TMPDIR/nsis-resources
             7za x -o$TMPDIR/nsis-resources ${nsisResources} >/dev/null
