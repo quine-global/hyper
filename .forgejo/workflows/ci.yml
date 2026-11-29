@@ -58,8 +58,9 @@ jobs:
 
   # The same Windows installer (x64 and arm64), built reproducibly with Nix
   # on Linux: docs/reproducible-windows.md. Its SHA256SUMS, in the log, is
-  # what anyone rebuilding this commit should get. Not in releases yet (no
-  # artifact: draft-release uploads every artifact, and the names clash).
+  # what anyone rebuilding this commit should get. Releases carry it beside
+  # the Windows job's, as Hyper-<version>-reproducible.exe, which the update
+  # site never serves (quintodrome.quineglobal.com: sites/hyper/assets.go).
   windows-reproducible:
     name: Windows (reproducible)
     runs-on: runner-x86-linux # host mode, NixOS
@@ -67,14 +68,26 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -euo pipefail
+          # The runner's service has no Nix on its PATH; NixOS's system profile does.
+          export PATH=/run/current-system/sw/bin:$PATH
           nix --extra-experimental-features 'nix-command flakes' build .#windows -L --out-link result
           cat result/SHA256SUMS
           sha256sum result/win-unpacked.sha256 result/win-arm64-unpacked.sha256
+          rm -rf repro && mkdir repro
+          for f in result/*.exe; do
+            n=$(basename "$f" .exe)-reproducible
+            cp "$f" "repro/$n.exe"
+            (cd repro && sha256sum "$n.exe" > "$n.SHA256SUMS")
+          done
+          cat repro/*.SHA256SUMS
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with: {name: windows-reproducible, path: "repro/*"}
 
   # GitHub, not the forge, is where people download Hyper.
   draft-release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, macos, windows]
+    needs: [linux, macos, windows, windows-reproducible]
     runs-on: ubuntu-latest
     steps:
       - uses: https://code.forgejo.org/forgejo/download-artifact@v4

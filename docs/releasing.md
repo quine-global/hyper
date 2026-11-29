@@ -7,8 +7,10 @@ on Forgejo (`.forgejo/workflows/`); releases are downloaded from GitHub.
 Linux x64 (deb, rpm, AppImage, pacman), macOS (dmg and zip, x64 and arm64,
 ad-hoc signed, with Sparkle) and Windows (one unsigned NSIS installer, x64 and
 arm64). Not built yet: Linux arm64/armv7l, snap, flatpak, e2e tests. A
-reproducible build of the Windows installer, not yet used for releases:
-[reproducible-windows.md](reproducible-windows.md).
+reproducible build of the Windows installer
+([reproducible-windows.md](reproducible-windows.md)) goes into releases
+beside it, as `Hyper-<version>-reproducible.exe` with its `.SHA256SUMS`;
+the update site never serves it.
 
 **Releasing:**
 
