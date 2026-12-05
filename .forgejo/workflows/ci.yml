@@ -20,8 +20,9 @@ jobs:
   linux:
     name: Linux x64
     # x64 (the forge's ubuntu-latest is arm64); host mode, so the build runs
-    # in a Debian container with the checkout mounted in.
-    runs-on: runner-x86-linux
+    # in a Debian container with the checkout mounted in. nuknuk (an Intel
+    # NUC), to keep zeus's memory for the heavy builds.
+    runs-on: runner-x86-linux-slow
     steps:
       - uses: actions/checkout@v4
       - run: podman run --rm -e GITHUB_REF -v "$PWD:/w" -w /w docker.io/library/node:22-bookworm bin/ci/build.sh linux
