@@ -30,10 +30,5 @@ updates:
         - "minor"
         - "patch"
   open-pull-requests-limit: 5
-- package-ecosystem: github-actions
-  directory: "/"
-  schedule:
-    interval: weekly
-    time: '11:00'
-  open-pull-requests-limit: 30
-  target-branch: canary
+# No github-actions entry: Dependabot reads .github/workflows/, and hyper's
+# are in .forgejo/workflows/, so it failed every run.
