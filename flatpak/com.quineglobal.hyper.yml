@@ -1,0 +1,53 @@
+# Hyper for Linux, as a Flatpak, published to Quine's Flatpak repo
+# (flatpak.quineglobal.com) by .forgejo/workflows/flatpak.yml.
+#
+# It packages the Linux build electron-builder already makes
+# (dist/linux-unpacked, from `bin/ci/build.sh linux-dir`), not a build from
+# source inside flatpak-builder: the app is the same one the deb, rpm and
+# AppImage ship. Its node-pty is built against Debian bookworm's glibc,
+# older than the runtime's, so it runs here. The shell runs on the host,
+# not in the sandbox (docs/flatpak-shell.md): hence
+# --talk-name=org.freedesktop.Flatpak.
+app-id: com.quineglobal.hyper
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+# Electron's shared libraries and zypak, which runs Chromium's sandbox
+# inside Flatpak's.
+base: org.electronjs.Electron2.BaseApp
+base-version: '25.08'
+command: hyper
+separate-locales: false
+# As electron-builder.json's flatpak target, but X11 only as a fallback.
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=ssh-auth
+  - --device=dri
+  - --filesystem=home
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.Flatpak
+modules:
+  - name: hyper
+    buildsystem: simple
+    build-commands:
+      - cp -a linux-unpacked /app/hyper
+      - install -Dm755 hyper.sh /app/bin/hyper
+      - install -Dm644 com.quineglobal.hyper.desktop /app/share/applications/com.quineglobal.hyper.desktop
+      - install -Dm644 com.quineglobal.hyper.metainfo.xml /app/share/metainfo/com.quineglobal.hyper.metainfo.xml
+      - install -Dm644 com.quineglobal.hyper.png /app/share/icons/hicolor/512x512/apps/com.quineglobal.hyper.png
+    sources:
+      - type: dir
+        path: ../dist/linux-unpacked
+        dest: linux-unpacked
+      - type: file
+        path: hyper.sh
+      - type: file
+        path: com.quineglobal.hyper.desktop
+      - type: file
+        path: com.quineglobal.hyper.metainfo.xml
+      - type: file
+        path: com.quineglobal.hyper.png

@@ -1,0 +1,38 @@
+name: flatpak
+
+# Builds Hyper for Linux as a Flatpak (flatpak/) and uploads it to the
+# bucket's flatpak/incoming/ (.forgejo/flatpak-publish.sh), on every
+# release tag or by hand. quine-global/flatpak-repo publishes it from there
+# to Quine's Flatpak repo (flatpak.quineglobal.com) within about 10
+# minutes: `flatpak install quine com.quineglobal.hyper`.
+#
+# x86_64 only, like Hyper's other Linux builds (docs/releasing.md).
+#
+# Secrets/variables (quine-global, org-wide): MINIO_SECRET_KEY,
+# MINIO_ACCESS_KEY (variable or secret). Optional variables:
+# MINIO_ENDPOINT (default https://s3.quineglobal.com), MINIO_BUCKET
+# (default quine-linux).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: hyper-flatpak-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MINIO_ENDPOINT: ${{ vars.MINIO_ENDPOINT || 'https://s3.quineglobal.com' }}
+  MINIO_BUCKET: ${{ vars.MINIO_BUCKET || 'quine-linux' }}
+  MINIO_ACCESS_KEY: ${{ vars.MINIO_ACCESS_KEY || secrets.MINIO_ACCESS_KEY }}
+
+jobs:
+  x86_64:
+    runs-on: runner-x86-linux
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and upload
+        env:
+          MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+        run: bash .forgejo/flatpak-publish.sh

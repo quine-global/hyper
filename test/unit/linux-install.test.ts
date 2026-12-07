@@ -22,10 +22,17 @@ const system = (files: Record<string, string>, extra: Partial<LinuxSystem> = {})
   ...extra
 });
 
-// Hyper is in no store or Flatpak repo, so nothing else updates these.
-test('snap and Flatpak installs get a download link', async (t) => {
+test('our Flatpak gets flatpak update', async (t) => {
+  t.deepEqual(await linuxUpdates(system({}, {env: {FLATPAK_ID: 'com.quineglobal.hyper'}})), {
+    check: true,
+    command: 'flatpak update com.quineglobal.hyper'
+  });
+});
+
+// Hyper is in no store, and only our Flatpak is in a repo we know.
+test('snap and other Flatpak installs get a download link', async (t) => {
   t.deepEqual(await linuxUpdates(system({}, {env: {SNAP: '/snap/hyper/1'}})), {check: true});
-  t.deepEqual(await linuxUpdates(system({}, {env: {FLATPAK_ID: 'com.quineglobal.hyper'}})), {check: true});
+  t.deepEqual(await linuxUpdates(system({}, {env: {FLATPAK_ID: 'com.example.hyper'}})), {check: true});
   t.deepEqual(await linuxUpdates(system({'/.flatpak-info': ''})), {check: true});
 });
 

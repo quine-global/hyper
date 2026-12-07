@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.quineglobal.hyper</id>
+  <name>Hyper</name>
+  <summary>A terminal built on web technologies</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.quineglobal">
+    <name>Quine Global</name>
+  </developer>
+  <description>
+    <p>Hyper is a terminal emulator built with Electron, extensible with
+    plugins and themes written in JavaScript. This is Quine Global's
+    build.</p>
+  </description>
+  <launchable type="desktop-id">com.quineglobal.hyper.desktop</launchable>
+  <url type="homepage">https://hyper.quineglobal.com/</url>
+  <content_rating type="oars-1.1"/>
+</component>

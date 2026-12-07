@@ -6,11 +6,20 @@ on Forgejo (`.forgejo/workflows/`); releases are downloaded from GitHub.
 **CI** (`ci.yml`, every push): lint, tests and packages via `bin/ci/build.sh`:
 Linux x64 (deb, rpm, AppImage, pacman), macOS (dmg and zip, x64 and arm64,
 ad-hoc signed, with Sparkle) and Windows (one unsigned NSIS installer, x64 and
-arm64). Not built yet: Linux arm64/armv7l, snap, flatpak, e2e tests. A
+arm64). Not built yet: Linux arm64/armv7l, snap, e2e tests. A
 reproducible build of the Windows installer
 ([reproducible-windows.md](reproducible-windows.md)) goes into releases
 beside it, as `Hyper-<version>-reproducible.exe` with its `.SHA256SUMS`;
 the update site never serves it.
+
+**Flatpak** (`flatpak.yml`, every `v…` tag or by hand): wraps the Linux x64
+build (`bin/ci/build.sh linux-dir`) with `flatpak/com.quineglobal.hyper.yml`
+and uploads the bundle for quine-global/flatpak-repo, which publishes it to
+Quine's Flatpak repo (`flatpak.quineglobal.com`) within about 10 minutes:
+`flatpak install quine com.quineglobal.hyper`. Its update notification
+says `flatpak update com.quineglobal.hyper` (`app/utils/linux-install.ts`).
+`INCOMING=<dir> bash .forgejo/flatpak-publish.sh` on a Linux machine with
+podman builds it into `<dir>` without uploading.
 
 **Releasing:**
 

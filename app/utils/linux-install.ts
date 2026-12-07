@@ -2,9 +2,10 @@
 // notification says (app/updater.ts):
 // - from Quine Global's apt or dnf repo (packages.quineglobal.com), or from
 //   Homebrew: the command that updates it;
+// - our Flatpak (com.quineglobal.hyper, only in Quine's Flatpak repo,
+//   flatpak.quineglobal.com): flatpak update;
 // - anything else (an AppImage on its own, a package installed by hand from a
-//   release, a snap or Flatpak: Hyper is in no store or Flatpak repo yet):
-//   a download link.
+//   release, a snap or someone else's Flatpak): a download link.
 import {execFile} from 'child_process';
 import {existsSync, readFileSync, readdirSync} from 'fs';
 import {homedir} from 'os';
@@ -27,8 +28,14 @@ export interface LinuxSystem {
 
 const REPO = 'packages.quineglobal.com/hyper/';
 const BREW_PREFIXES = ['/home/linuxbrew/.linuxbrew', '~/.linuxbrew'];
+const FLATPAK_ID = 'com.quineglobal.hyper';
 
 export async function linuxUpdates(sys: LinuxSystem): Promise<LinuxUpdates> {
+  // Ours, from Quine's Flatpak repo (flatpak/, .forgejo/workflows/flatpak.yml).
+  if (sys.env.FLATPAK_ID === FLATPAK_ID) {
+    return {check: true, command: `flatpak update ${FLATPAK_ID}`};
+  }
+
   // An AppImage: Homebrew's cask moves it into ~/Applications.
   const appImage = sys.env.APPIMAGE;
   if (appImage) {

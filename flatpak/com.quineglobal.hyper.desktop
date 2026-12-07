@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hyper
+Comment=A terminal built on web technologies
+Exec=hyper %U
+Icon=com.quineglobal.hyper
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupWMClass=Hyper

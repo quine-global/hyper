@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Builds Hyper in CI (.forgejo/workflows): installs, tests, packages into dist/.
 #   bin/ci/build.sh linux   Linux x64: deb, rpm, AppImage, pacman (in node:22-bookworm)
+#   bin/ci/build.sh linux-dir  Linux x64 unpacked (dist/linux-unpacked), for the
+#                           Flatpak (flatpak/, .forgejo/flatpak-publish.sh);
+#                           no lint or tests, which CI runs on every push
 #   bin/ci/build.sh mac     macOS x64 and arm64: dmg and zip (the Mac runner, host mode)
 #   bin/ci/build.sh win     Windows: one NSIS installer for x64 and arm64 (host mode,
 #                           run with Git's bash)
 # Release builds (refs/tags/v*) number the Mac build for Sparkle (docs/updates.md).
 set -euo pipefail
-PLATFORM=${1:?usage: build.sh linux|mac|win}
+PLATFORM=${1:?usage: build.sh linux|linux-dir|mac|win}
 cd "$(dirname "$0")/../.."
 
 # pnpm, at package.json's packageManager version, in the job's own directory:
@@ -21,6 +24,9 @@ export PATH="$BIN:$PATH"
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 case "$PLATFORM" in
+  linux-dir)
+    git config --global --add safe.directory "$PWD"
+    ;;
   linux)
     apt-get update -qq
     # rpm: rpmbuild; libarchive-tools: bsdtar, for pacman packages.
@@ -49,13 +55,18 @@ if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
 fi
 
 pnpm install --frozen-lockfile
-# Lint once, on Linux: Git for Windows checks out with CRLF line endings,
-# which the linter would flag everywhere.
-[ "$PLATFORM" = win ] || pnpm run lint:ci
-pnpm run test
+if [ "$PLATFORM" != linux-dir ]; then
+  # Lint once, on Linux: Git for Windows checks out with CRLF line endings,
+  # which the linter would flag everywhere.
+  [ "$PLATFORM" = win ] || pnpm run lint:ci
+  pnpm run test
+fi
 pnpm run build
 
 case "$PLATFORM" in
+  linux-dir)
+    pnpm exec electron-builder -p never --linux dir --x64
+    ;;
   linux)
     # Snap and flatpak need snapcraft and bwrap, which the container lacks.
     pnpm exec electron-builder -p never --linux deb rpm AppImage pacman --x64
