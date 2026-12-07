@@ -42,9 +42,9 @@
         fetcherVersion = 4;
       };
       rootDeps = deps "root" ./. [ ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./.npmrc ]
-        "sha256-ujrqWvGRQKUa6BeCaI2zOSiF3GGDqkEh001/Ue2VyU0=";
+        "sha256-2s2o844jPv1NDz5QO4YwMfLrmwNur56RVCerd06w6l4=";
       appDeps = deps "app" ./app [ ./app/package.json ./app/pnpm-lock.yaml ./app/pnpm-workspace.yaml ./app/.npmrc ]
-        "sha256-lyRBvU+uIHsivHLQiyWhHLAyKCUXof/yGKzzo/m5xJs=";
+        "sha256-fPUK3HIvN3W0X8pU63b/4pu5JiAcYOMhf8/rapkuSVc=";
 
       # From https://github.com/electron/electron/releases/download/v38.6.0/SHASUMS256.txt
       # and https://electronjs.org/headers/v38.6.0/SHASUMS256.txt.
@@ -104,6 +104,7 @@
           version = pkgJson.version;
           inherit src;
           pnpmDeps = rootDeps;
+          passthru = { inherit appDeps; }; # for CI's stale-hash check
           nativeBuildInputs = [ nodejs pnpm pkgs.pnpmConfigHook pkgs.zig_0_16 pkgs.python3 pkgs.zstd pkgs.sqlite pkgs.p7zip ];
           env = {
             CI = "1";

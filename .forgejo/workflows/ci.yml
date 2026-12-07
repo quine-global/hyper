@@ -71,7 +71,15 @@ jobs:
           set -euo pipefail
           # The runner's service has no Nix on its PATH; NixOS's system profile does.
           export PATH=/run/current-system/sw/bin:$PATH
-          nix --extra-experimental-features 'nix-command flakes' build .#windows -L --out-link result
+          nix() { command nix --extra-experimental-features 'nix-command flakes' "$@"; }
+          # The pnpm deps are fixed-output: a copy already in the store under
+          # a stale hash would be reused, and pnpm then fails offline. Fetch
+          # them again so a lockfile change without a new hash fails here, with
+          # the hash to use, whatever the runner's store holds.
+          deps=(.#windows.pnpmDeps .#windows.appDeps)
+          nix build --no-link -L "${deps[@]}"
+          nix build --no-link -L --rebuild "${deps[@]}"
+          nix build .#windows -L --out-link result
           cat result/SHA256SUMS
           sha256sum result/win-unpacked.sha256 result/win-arm64-unpacked.sha256
           rm -rf repro && mkdir repro
