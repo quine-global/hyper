@@ -27,8 +27,8 @@ importers:
         specifier: 5.0.3
         version: 5.0.3
       default-shell:
-        specifier: 2.2.0
-        version: 2.2.0
+        specifier: 1.0.1
+        version: 1.0.1
       electron-devtools-installer:
         specifier: 4.0.0
         version: 4.0.0
@@ -63,8 +63,8 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
       parse-url:
-        specifier: 11.1.1
-        version: 11.1.1
+        specifier: 11.2.0
+        version: 11.2.0
       queue:
         specifier: 6.0.2
         version: 6.0.2
@@ -210,6 +210,10 @@ packages:
   debounce-fn@4.0.0:
     resolution: {integrity: sha512-8pYCQiL9Xdcg0UPSD3d+0KMlOjp+KGU5EPwYddgzQ7DATsg4fuUDjQtsYLmWjnk2obnNHgV3vE2Y4jejSOJVBQ==}
     engines: {node: '>=10'}
+
+  default-shell@1.0.1:
+    resolution: {integrity: sha512-/Os8tTMPSriNHCsVj3VLjMZblIl1sIg8EXz3qg7C5K+y9calfTA/qzlfPvCQ+LEgLWmtZ9wCnzE1w+S6TPPFyQ==}
+    engines: {node: '>=4'}
 
   default-shell@2.2.0:
     resolution: {integrity: sha512-sPpMZcVhRQ0nEMDtuMJ+RtCxt7iHPAMBU+I4tAlo5dU1sjRpNax0crj6nR3qKpvVnckaQ9U38enXcwW9nZJeCw==}
@@ -462,8 +466,8 @@ packages:
   parse-path@7.1.1:
     resolution: {integrity: sha512-5n1iwx62yxX0M7hIKXl8JeRp6vrJTvjjASW2rTiebkl8F2RL9/S8hcGuwNo8IoC4AHZbeSCzNiiOZrqIWvGWtA==}
 
-  parse-url@11.1.1:
-    resolution: {integrity: sha512-di0K9sPMkZpkGiL/5aNbbVKMYkQoItKJmVRiAxk9OS2jCzaNALbNmSW3bZB5x3W7PcBxP2qURV522Dl17WpGbw==}
+  parse-url@11.2.0:
+    resolution: {integrity: sha512-9+UMPNA22KwB0B5otgv90VzicrMakxxM0uk63sACItrF4x/CuvC6u9pNze/sUJ3v+xvUtK8tNDFdk1wWHxdhtw==}
     engines: {node: '>=14.13.0'}
 
   path-exists@3.0.0:
@@ -762,6 +766,8 @@ snapshots:
     dependencies:
       mimic-fn: 3.1.0
 
+  default-shell@1.0.1: {}
+
   default-shell@2.2.0: {}
 
   dot-prop@6.0.1:
@@ -992,7 +998,7 @@ snapshots:
     dependencies:
       protocols: 2.0.3
 
-  parse-url@11.1.1:
+  parse-url@11.2.0:
     dependencies:
       parse-path: 7.1.1
 
