@@ -64,6 +64,10 @@ jobs:
   # site never serves (quintodrome.quineglobal.com: sites/hyper/assets.go).
   windows-reproducible:
     name: Windows (reproducible)
+    # Not on Dependabot's pull requests: they'd hold the one fast x86 runner
+    # (it needs a writable Nix store, so not nuknuk); the push to canary
+    # after merging checks it.
+    if: ${{ !startsWith(github.head_ref, 'dependabot/') }}
     runs-on: runner-x86-linux # host mode, NixOS
     steps:
       - uses: actions/checkout@v4
