@@ -9,13 +9,14 @@ import type {HyperActions, HyperState} from '../../typings/hyper';
  * defer or add to existing side effects at will
  * as the result of an action being triggered.
  */
-const effectsMiddleware: Middleware<object, HyperState, Dispatch<HyperActions>> = () => (next) => (action) => {
+const effectsMiddleware: Middleware<object, HyperState, Dispatch<HyperActions>> = () => (next) => (_action) => {
+  // Redux 5 types a middleware's action as unknown: it's one of ours.
+  const action = _action as HyperActions;
   const ret = next(action);
   if (action.effect) {
     action.effect();
     delete action.effect;
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return ret;
 };
 export default effectsMiddleware;

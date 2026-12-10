@@ -1,6 +1,6 @@
 import {composeWithDevTools} from '@redux-devtools/extension';
 import {createStore, applyMiddleware} from 'redux';
-import _thunk from 'redux-thunk';
+import {thunk as _thunk} from 'redux-thunk';
 import type {ThunkMiddleware} from 'redux-thunk';
 
 import type {HyperState, HyperActions} from '../../typings/hyper';
