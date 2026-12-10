@@ -24,4 +24,4 @@ await cpSync(
 	}
 )
 
-await $`cross-env DEBUG=ava:watcher AVA_IMPORT_FROM_PROJECT_NO_STUB=1 ava --no-cache`.pipe(process.stdout);
+await $`cross-env DEBUG=ava:watcher ava`.pipe(process.stdout);
