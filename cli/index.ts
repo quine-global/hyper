@@ -105,8 +105,7 @@ const lsRemote = (pattern?: string) => {
     (pattern && `${pattern}+`) || ''
   }keywords:hyper-plugin,hyper-theme&size=250`;
   type npmResult = {package: {name: string; description: string}};
-  const rejectUnauthorized = process.env.NODE_TLS_REJECT_UNAUTHORIZED !== '0';
-  return got(URL, {https: {rejectUnauthorized}})
+  return got(URL)
     .then((response) => JSON.parse(response.body).results as npmResult[])
     .then((entries) => entries.map((entry) => entry.package))
     .then((entries) =>
@@ -114,6 +113,29 @@ const lsRemote = (pattern?: string) => {
         return {name, description};
       })
     );
+};
+
+// Node's TLS errors for a certificate it can't verify, such as one a
+// corporate proxy that inspects HTTPS re-signs with its own CA.
+const CERT_ERROR_CODES = new Set([
+  'SELF_SIGNED_CERT_IN_CHAIN',
+  'DEPTH_ZERO_SELF_SIGNED_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'CERT_UNTRUSTED'
+]);
+
+const reportRemoteError = (err: Error & {code?: string}) => {
+  console.error(chalk.red(err.message));
+  if (err.code && CERT_ERROR_CODES.has(err.code)) {
+    console.error(
+      chalk.yellow(
+        "npms.io's certificate couldn't be verified. Behind a proxy that inspects HTTPS, " +
+          "point Node at your organization's CA certificate: NODE_EXTRA_CA_CERTS=/path/to/ca.pem"
+      )
+    );
+  }
 };
 
 args.command(
@@ -136,14 +158,9 @@ args.command(
           console.log(msg);
         }
       })
-      .catch((err: Error) => {
+      .catch((err: Error & {code?: string}) => {
         spinner.fail();
-        if (err.message.includes('certificate') || err.message.includes('self signed')) {
-          console.error(chalk.red('SSL certificate error: ' + err.message));
-          console.error(chalk.yellow('If you are behind a corporate proxy, try: NODE_TLS_REJECT_UNAUTHORIZED=0 hyper search'));
-        } else {
-          console.error(chalk.red(err.message));
-        }
+        reportRemoteError(err);
       });
   },
   ['s']
@@ -161,14 +178,9 @@ args.command(
         spinner.succeed();
         console.log(msg);
       })
-      .catch((err: Error) => {
+      .catch((err: Error & {code?: string}) => {
         spinner.fail();
-        if (err.message.includes('certificate') || err.message.includes('self signed')) {
-          console.error(chalk.red('SSL certificate error: ' + err.message));
-          console.error(chalk.yellow('If you are behind a corporate proxy, try: NODE_TLS_REJECT_UNAUTHORIZED=0 hyper ls-remote'));
-        } else {
-          console.error(chalk.red(err.message));
-        }
+        reportRemoteError(err);
       });
   },
   ['lsr', 'ls-remote']
