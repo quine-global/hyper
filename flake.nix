@@ -42,9 +42,9 @@
         fetcherVersion = 4;
       };
       rootDeps = deps "root" ./. [ ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./.npmrc ]
-        "sha256-aRtKc83eIAJ0YbAAoRrVpLqdi/2zIKWBZgOAvj4Z244=";
+        "sha256-6vS1ntAVSFNO5MH1PmTT10C6n20uODImWsdd+iVn8DI=";
       appDeps = deps "app" ./app [ ./app/package.json ./app/pnpm-lock.yaml ./app/pnpm-workspace.yaml ./app/.npmrc ]
-        "sha256-V93lcvpsQDBzkki9VnGM7F8Q7HygNKqdvxb8dfyW4Ng=";
+        "sha256-59VIFWLSB1I5n1qWEcdoyX//Pvzx2Xbg+cNWK8VYHPQ=";
 
       # From https://github.com/electron/electron/releases/download/v38.6.0/SHASUMS256.txt
       # and https://electronjs.org/headers/v38.6.0/SHASUMS256.txt.
