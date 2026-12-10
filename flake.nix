@@ -44,7 +44,7 @@
       rootDeps = deps "root" ./. [ ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./.npmrc ]
         "sha256-zgL/buJqL6KWRcr5fuEZWuOubokDOQWcI3NuS6E++WQ=";
       appDeps = deps "app" ./app [ ./app/package.json ./app/pnpm-lock.yaml ./app/pnpm-workspace.yaml ./app/.npmrc ]
-        "sha256-EVZSkWCZdlbp00mEX7XiJnXr3y7kGnL6mcMHQ+zkFpc=";
+        "sha256-1Rto4x/yI/0yobuSz3ygmDj8a+70td6q5SCDJLtAQos=";
 
       # From https://github.com/electron/electron/releases/download/v38.6.0/SHASUMS256.txt
       # and https://electronjs.org/headers/v38.6.0/SHASUMS256.txt.
