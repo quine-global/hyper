@@ -11,8 +11,14 @@
     "removeComments": false,
     "resolveJsonModule": true,
     "sourceMap": true,
+    "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
+    "paths": {
+      "chalk": ["./node_modules/chalk/source/index.d.ts"],
+      "got": ["./node_modules/got/dist/source/index.d.ts"],
+      "@redux-devtools/extension": ["./node_modules/@redux-devtools/extension/lib/index.d.ts"]
+    },
     "typeRoots": [
       "./node_modules/@types"
     ]

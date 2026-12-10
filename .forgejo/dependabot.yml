@@ -15,6 +15,12 @@ updates:
         - "minor"
         - "patch"
   open-pull-requests-limit: 5
+  ignore:
+    # Electron's Node: @types/node has to match it (Electron 38 is Node 22),
+    # or its declarations clash with electron.d.ts's (#73: @types/node 26).
+    # Move this along with Electron.
+    - dependency-name: "@types/node"
+      update-types: ["version-update:semver-major"]
 - package-ecosystem: npm
   directory: "/app"
   schedule:
