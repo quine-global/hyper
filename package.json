@@ -118,7 +118,7 @@
     "cross-env": "10.1.0",
     "electron": "38.6.0",
     "electron-builder": "26.18.0",
-    "electron-link": "https://github.com/quine-global/electron-link#10fc13cb91f08e3b2a2f791125509db4d84530ff",
+    "electron-link": "https://github.com/quine-global/electron-link#977be6f3c7d80b8e00c079069102cc4ccc10452c",
     "electron-mksnapshot": "41.5.0",
     "electronmon": "^2.0.3",
     "eslint": "8.57.0",
@@ -161,7 +161,7 @@
   "resolutions": {
     "@types/react": "18.3.12",
     "@types/retry": "0.12.5",
-    "electron-link": "https://github.com/quine-global/electron-link#10fc13cb91f08e3b2a2f791125509db4d84530ff",
+    "electron-link": "https://github.com/quine-global/electron-link#977be6f3c7d80b8e00c079069102cc4ccc10452c",
     "node-abi": "^3.81.0",
     "node-gyp": "^13.1.0"
   },

@@ -95,7 +95,7 @@
         "@typescript-eslint/prefer-optional-chain": "error",
         "@typescript-eslint/ban-types": "off",
         "no-shadow": "off",
-        "@typescript-eslint/no-shadow": ["error"],
+        "@typescript-eslint/no-shadow": "error",
         "@typescript-eslint/no-unused-vars": ["error", {"caughtErrorsIgnorePattern": "^_"}],
         "@typescript-eslint/no-unsafe-assignment": "off",
         "@typescript-eslint/no-unsafe-call": "off",
@@ -161,7 +161,17 @@
           2
         ],
         "prettier/prettier": "off",
-        "json-schema-validator/no-invalid": "error"
+        "json-schema-validator/no-invalid": [
+          "error",
+          {
+            "schemas": [
+              {
+                "fileMatch": ["electron-builder.json"],
+                "schema": "./node_modules/app-builder-lib/scheme.json"
+              }
+            ]
+          }
+        ]
       }
     }
   ]

@@ -1,12 +1,13 @@
 import cp from 'child_process';
 
 import ms from 'ms';
-import queue from 'queue';
+import Queue from 'queue';
 
 import {yarn, plugs} from '../config/paths';
 
 export const install = (fn: (err: string | null) => void) => {
-  const spawnQueue = queue({concurrency: 1});
+  // autostart: queue 7's start() throws while the queue is running.
+  const spawnQueue = new Queue({concurrency: 1, autostart: true});
   function yarnFn(args: string[], cb: (err: string | null) => void) {
     const env = {
       NODE_ENV: 'production',
@@ -32,12 +33,9 @@ export const install = (fn: (err: string | null) => void) => {
             cb(null);
           }
           end?.();
-          spawnQueue.start();
         }
       );
     });
-
-    spawnQueue.start();
   }
 
   yarnFn(['install', '--no-emoji', '--no-lockfile', '--cache-folder', plugs.cache], (err) => {

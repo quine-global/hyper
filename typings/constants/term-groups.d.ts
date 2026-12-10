@@ -24,7 +24,4 @@ export interface TermGroupExitActiveAction {
 }
 
 export type TermGroupActions =
-  | TermGroupRequestAction
-  | TermGroupExitAction
-  | TermGroupResizeAction
-  | TermGroupExitActiveAction;
+  TermGroupRequestAction | TermGroupExitAction | TermGroupResizeAction | TermGroupExitActiveAction;

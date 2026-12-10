@@ -18,3 +18,6 @@ declare module 'sudo-prompt' {
     callback: (error?: Error, stdout?: string | Buffer, stderr?: string | Buffer) => void
   ): void;
 }
+
+// Side-effect CSS imports, which webpack bundles (TypeScript 6 checks them).
+declare module '*.css';
