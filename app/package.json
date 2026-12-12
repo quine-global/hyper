@@ -36,7 +36,7 @@
     "queue": "7.0.0",
     "quine-electron-drag-click": "2.0.0",
     "react": "19.3.1",
-    "react-dom": "19.2.8",
+    "react-dom": "19.3.1",
     "recast": "0.24.4",
     "semver": "7.8.6",
     "shell-env": "4.0.3",
@@ -47,6 +47,6 @@
     "native-reg": "1.1.1"
   },
   "devDependencies": {
-    "node-gyp": "^13.1.0"
+    "node-gyp": "^13.2.0"
   }
 }
