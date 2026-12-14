@@ -127,8 +127,8 @@ importers:
         specifier: 5.1.7
         version: 5.1.7(@babel/core@7.29.17)(react@18.3.1)
       stylis:
-        specifier: 3.5.4
-        version: 3.5.4
+        specifier: 4.4.0
+        version: 4.4.0
       typescript-json-schema:
         specifier: 0.68.0
         version: 0.68.0
@@ -1701,7 +1701,7 @@ packages:
     engines: {node: '>= 4.0.0'}
 
   ava@https://codeload.github.com/quine-global/ava/tar.gz/0db393ac2f6bfed39221f8d5b1ed6e0e0d6f4be4:
-    resolution: {gitHosted: true, integrity: sha512-7sfG0xWbqowakBTnx8daqpiBHfT4YMesPZZVdb5j2psL3qhjfbZtqglYUFMsybqxEOHOLNka9dcHAZBPILlMcg==, tarball: https://codeload.github.com/quine-global/ava/tar.gz/0db393ac2f6bfed39221f8d5b1ed6e0e0d6f4be4}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/quine-global/ava/tar.gz/0db393ac2f6bfed39221f8d5b1ed6e0e0d6f4be4}
     version: 8.6.0
     engines: {node: ^22.20 || ^24.12 || >=26}
     hasBin: true
@@ -4632,11 +4632,8 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  stylis@3.5.4:
-    resolution: {integrity: sha512-8/3pSmthWM7lsPBKv7NXkzn2Uc9W7NotcwGNpJaa3k7WMM1XDCA4MgT5k/8BIexd5ydZdboXtU90XH9Ec4Bv/Q==}
-
-  stylis@4.3.0:
-    resolution: {integrity: sha512-E87pIogpwUsUwXw7dNyU4QDjdgVMy52m+XEOPEKUn161cCzWjjhPSQhByfd1CcNvrOLnXQ6OnnZDwnJrz/Z4YQ==}
+  stylis@4.4.0:
+    resolution: {integrity: sha512-5Z9ZpRzfuH6l/UAvCPAPUo3665Nk2wLaZU3x+TLHKVzIz33+sbJqbtrYoC3KD4/uVOr2Zp+L0LySezP9OHV9yA==}
 
   sumchecker@3.0.1:
     resolution: {integrity: sha512-MvjXzkz/BOfyVDkG0oFOtBxHX2u3gKbMHIF/dXblZsgD3BWOFLmHovIpZY7BykJdAjcqRCBi1WYBNdEC9yI7vg==}
@@ -8930,7 +8927,7 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       rtl-css-js: 1.16.1
       stacktrace-js: 2.0.2
-      stylis: 4.3.0
+      stylis: 4.4.0
 
   nanoid@3.3.20: {}
 
@@ -9887,9 +9884,7 @@ snapshots:
     optionalDependencies:
       '@babel/core': 7.29.17
 
-  stylis@3.5.4: {}
-
-  stylis@4.3.0: {}
+  stylis@4.4.0: {}
 
   sumchecker@3.0.1:
     dependencies:
