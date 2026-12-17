@@ -1,6 +1,6 @@
 import {app} from 'electron';
 
-import chokidar from 'chokidar';
+import {watch, type FSWatcher} from 'chokidar';
 
 import type {parsedConfig, configOptions} from '../typings/config';
 
@@ -12,7 +12,7 @@ import {getColorMap} from './utils/colors';
 
 const watchers: (() => unknown)[] = [];
 let cfg: parsedConfig = {} as any;
-let _watcher: chokidar.FSWatcher;
+let _watcher: FSWatcher;
 
 export const getDeprecatedCSS = (config: configOptions) => {
   const deprecated: string[] = [];
@@ -54,7 +54,7 @@ const _watch = () => {
     }, 100);
   };
 
-  _watcher = chokidar.watch(cfgPath);
+  _watcher = watch(cfgPath);
   _watcher.on('change', onChange);
   _watcher.on('error', (error) => {
     console.error('error watching config', error);

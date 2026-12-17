@@ -2,7 +2,7 @@ import React, {forwardRef, useEffect, useRef} from 'react';
 
 import Mousetrap from 'mousetrap';
 import type {MousetrapInstance} from 'mousetrap';
-import stylis from 'stylis';
+import {compile, serialize, stringify} from 'stylis';
 
 import type {HyperState, HyperProps, HyperDispatch} from '../../typings/hyper';
 import * as uiActions from '../actions/ui';
@@ -92,7 +92,6 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
 
   const {isMac: isMac_, customCSS, uiFontFamily, borderColor, maximized, fullScreen} = props;
   const borderWidth = isMac_ ? '' : `${maximized ? '0' : '1'}px`;
-  stylis.set({prefix: false});
   return (
     <div id="hyper" ref={ref}>
       <div
@@ -130,7 +129,7 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
         Add custom CSS to Hyper.
         We add a scope to the customCSS so that it can get around the weighting applied by styled-jsx
       */}
-      <style dangerouslySetInnerHTML={{__html: stylis('#hyper', customCSS)}} />
+      <style dangerouslySetInnerHTML={{__html: serialize(compile(`#hyper{${customCSS}}`), stringify)}} />
     </div>
   );
 });

@@ -217,6 +217,9 @@ importers:
       '@types/styled-jsx':
         specifier: 2.2.9
         version: 2.2.9
+      '@types/stylis':
+        specifier: 4.2.7
+        version: 4.2.7
       '@types/uuid':
         specifier: 10.0.0
         version: 10.0.0
@@ -1118,6 +1121,9 @@ packages:
 
   '@types/styled-jsx@2.2.9':
     resolution: {integrity: sha512-W/iTlIkGEyTBGTEvZCey8EgQlQ5l0DwMqi3iOXlLs2kyBwYTXHKEiU6IZ5EwoRwngL8/dGYuzezSup89ttVHLw==}
+
+  '@types/stylis@4.2.7':
+    resolution: {integrity: sha512-VgDNokpBoKF+wrdvhAAfS55OMQpL6QRglwTwNC3kIgBrzZxA4WsFj+2eLfEA/uMUDzBcEhYmjSbwQakn/i3ajA==}
 
   '@types/use-sync-external-store@0.0.3':
     resolution: {integrity: sha512-EwmlvuaxPNej9+T4v5AuBPJa2x2UOJVdjCtDHgcDqitUeOtjnJKJ+apYjVcAoBEMjKW1VVFGZLUb5+qqa09XFA==}
@@ -6097,6 +6103,8 @@ snapshots:
   '@types/styled-jsx@2.2.9':
     dependencies:
       '@types/react': 18.3.12
+
+  '@types/stylis@4.2.7': {}
 
   '@types/use-sync-external-store@0.0.3': {}
 
