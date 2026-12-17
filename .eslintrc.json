@@ -164,6 +164,7 @@
         "json-schema-validator/no-invalid": [
           "error",
           {
+            "useSchemastoreCatalog": false,
             "schemas": [
               {
                 "fileMatch": ["electron-builder.json"],
