@@ -179,6 +179,14 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        ".eslintrc.json"
+      ],
+      "rules": {
+        "jsonc/no-comments": "off"
+      }
     }
   ]
 }
