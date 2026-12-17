@@ -119,7 +119,7 @@
     "electron": "38.6.0",
     "electron-builder": "26.18.0",
     "electron-link": "https://github.com/quine-global/electron-link#977be6f3c7d80b8e00c079069102cc4ccc10452c",
-    "electron-mksnapshot": "41.5.0",
+    "electron-mksnapshot": "45.7.0",
     "electronmon": "^2.0.3",
     "eslint": "8.57.0",
     "eslint-config-prettier": "10.1.9",
