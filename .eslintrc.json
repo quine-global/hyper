@@ -164,6 +164,11 @@
         "json-schema-validator/no-invalid": [
           "error",
           {
+            // TODO: Turn the schemastore catalog back on, and point
+            // electron-builder-linux-ci.json's $schema back at
+            // http://json.schemastore.org/electron-builder, once the schemas
+            // come from a cache pinned by shasum (fetched once, checked against
+            // a committed SHA-256) instead of from the network on every lint run.
             "useSchemastoreCatalog": false,
             "schemas": [
               {
