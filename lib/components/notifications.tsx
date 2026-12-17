@@ -89,7 +89,9 @@ const Notifications = forwardRef<HTMLDivElement, NotificationsProps>((props, ref
               <a
                 style={{color: '#000', cursor: 'pointer', fontFamily: 'monospace', fontWeight: 'bold'}}
                 title="Copy"
-                onClick={() => window.require('electron').clipboard.writeText(props.updateCommand!)}
+                onClick={() => {
+                  window.require('electron').clipboard.writeText(props.updateCommand!);
+                }}
               >
                 {props.updateCommand}
               </a>
