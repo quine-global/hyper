@@ -214,11 +214,13 @@ export default class Term extends React.PureComponent<
       this.term.attachCustomKeyEventHandler(this.keyboardHandler);
       this.term.loadAddon(this.fitAddon);
       this.term.loadAddon(this.searchAddon);
-      this.term.loadAddon(
-        new WebLinksAddon((event, uri) => {
-          if (shallActivateWebLink(event)) void shell.openExternal(uri);
-        })
-      );
+      const openWebLink = (event: MouseEvent, uri: string) => {
+        if (shallActivateWebLink(event)) void shell.openExternal(uri);
+      };
+      this.term.loadAddon(new WebLinksAddon(openWebLink));
+      // OSC 8 hyperlinks bypass WebLinksAddon. Without a linkHandler, xterm.js falls back to
+      // window.open(), which opens the page inside Hyper and can crash the renderer.
+      this.term.options.linkHandler = {activate: openWebLink};
       this.term.open(this.termRef);
 
       if (useWebGL) {
