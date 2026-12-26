@@ -19,7 +19,7 @@ concurrency:
 jobs:
   linux:
     name: Linux x64
-    # x64 (the forge's ubuntu-latest is arm64); host mode, so the build runs
+    # x64 (the forge's runner-linux-any is arm64); host mode, so the build runs
     # in a Debian container with the checkout mounted in. Any x86 runner
     # (nuknuk, kamrui or runner-x86-linux, whichever is free).
     runs-on: runner-x86-linux-any
@@ -101,7 +101,7 @@ jobs:
   draft-release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, macos, windows, windows-reproducible]
-    runs-on: runner-arm64-linux-any
+    runs-on: runner-linux-any
     steps:
       - uses: https://code.forgejo.org/forgejo/download-artifact@v4
         with: {path: artifacts}
