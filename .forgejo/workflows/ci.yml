@@ -101,7 +101,7 @@ jobs:
   draft-release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, macos, windows, windows-reproducible]
-    runs-on: ubuntu-latest
+    runs-on: runner-arm64-linux-any
     steps:
       - uses: https://code.forgejo.org/forgejo/download-artifact@v4
         with: {path: artifacts}

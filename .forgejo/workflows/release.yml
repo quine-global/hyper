@@ -14,7 +14,7 @@ concurrency: {group: release, cancel-in-progress: false}
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: runner-arm64-linux-any
     steps:
       - uses: actions/checkout@v4
         with: {ref: canary, fetch-depth: 0}
