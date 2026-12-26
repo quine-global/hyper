@@ -133,8 +133,8 @@ importers:
         specifier: 0.68.0
         version: 0.68.0
       use-device-pixel-ratio:
-        specifier: ^1.1.2
-        version: 1.1.2(react@18.3.1)
+        specifier: ^2.0.0
+        version: 2.0.0(react@18.3.1)
       uuid:
         specifier: 14.0.3
         version: 14.0.3
@@ -4997,10 +4997,11 @@ packages:
   uri-js@4.4.0:
     resolution: {integrity: sha512-B0yRTzYdUCCn9n+F4+Gh4yIDtMQcaJsmYBDsTSG8g/OejKBodLQ2IHfN3bM7jUsRXndopT7OIXWdYqc1fjmV6g==}
 
-  use-device-pixel-ratio@1.1.2:
-    resolution: {integrity: sha512-nFxV0HwLdRUt20kvIgqHYZe6PK/v4mU1X8/eLsT1ti5ck0l2ob0HDRziaJPx+YWzBo6dMm4cTac3mcyk68Gh+A==}
+  use-device-pixel-ratio@2.0.0:
+    resolution: {integrity: sha512-pZ5U6Qp1NpvMZSgneXkYnNGGe37/i/GjRjbpA32KNGa46lY4F6t2oJWMa0ffxmHgguajEPIjtmRjDWZWUW6W9Q==}
+    engines: {node: '>=22.12'}
     peerDependencies:
-      react: '>=16.8.0'
+      react: ^18.0.0 || ^19.0.0
 
   use-sync-external-store@1.2.0:
     resolution: {integrity: sha512-eEgnFxGQ1Ife9bzYs6VLi8/4X6CObHMw9Qr9tPY43iKwsPw8xE8+EFsf/2cFZ5S3esXgpWgtSCtLNS41F+sKPA==}
@@ -10307,7 +10308,7 @@ snapshots:
     dependencies:
       punycode: 2.1.1
 
-  use-device-pixel-ratio@1.1.2(react@18.3.1):
+  use-device-pixel-ratio@2.0.0(react@18.3.1):
     dependencies:
       react: 18.3.1
 
