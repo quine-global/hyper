@@ -42,7 +42,7 @@
         fetcherVersion = 4;
       };
       rootDeps = deps "root" ./. [ ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./.npmrc ]
-        "sha256-3sP2XkZhIdrVdIjvloRUpMV1pT9fg6TguOXL4xVAhAU=";
+        "sha256-Z+okDKg2TQhQ1KOzvoKWqtnxYns/b2JAkY6tMQ3Yzag=";
       appDeps = deps "app" ./app [ ./app/package.json ./app/pnpm-lock.yaml ./app/pnpm-workspace.yaml ./app/.npmrc ]
         "sha256-YlVAC0Db5wefNVsWnAaUJMyhNw/t3/b0emm2twoXySQ=";
 
