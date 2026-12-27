@@ -18,14 +18,12 @@ After the first run, Chatty, in dev mode, will have created a new `plugins` dire
 Go to your recently created `<repository_root>/plugins/local` directory and create/clone your plugin repo. An even better method on macOS/Linux is to add a symlink to your plugin directory.
 
 Edit your dev config file, and add your plugin name (directory name in your `local` directory) in the `localPlugins` array.
-```js
-module.exports = {
-  config: {
-    ...
-  },
-  plugins: [],
-  localPlugins: ['chatty-awesome-plugin'],
-  ...
+```json
+{
+  "config": {},
+  "plugins": [],
+  "localPlugins": ["chatty-awesome-plugin"],
+  "keymaps": {}
 }
 ```
 
