@@ -55,6 +55,10 @@ Nobody tags by hand. On every push to `main`,
 it creates the tag and the GitHub release, and the Release workflow builds
 and attaches the installers for Linux, macOS and Windows, with `SHA256SUMS`.
 
+The history before Chatty's first commit belongs to the project it was forked
+from; `bootstrap-sha` in `release-please-config.json` keeps it out of the
+changelog.
+
 If a build fails after the release exists, run the Release workflow by hand
 with the tag: it rebuilds and re-attaches the installers.
 
