@@ -1,5 +1,5 @@
 {
-  "appId": "com.quineglobal.hyper",
+  "appId": "com.chatcli.chatty",
   "afterSign": "./bin/notarize.js",
   "afterPack": "./bin/after-pack.js",
   "directories": {
@@ -9,23 +9,26 @@
     "./bin/yarn-standalone.js",
     "./bin/cli.js",
     {
+      "from": "./build/builtin-plugins/",
+      "to": "./builtin-plugins/"
+    },
+    {
       "from": "./build/${os}/",
       "to": "./bin/",
       "filter": [
-        "hyper*"
+        "chatty*"
       ]
     }
   ],
   "artifactName": "${productName}-${version}-${arch}.${ext}",
   "linux": {
+    "icon": "build/icons",
     "category": "TerminalEmulator",
     "target": [
       "deb",
       "AppImage",
       "rpm",
-      "snap",
-      "pacman",
-      "flatpak"
+      "pacman"
     ]
   },
   "win": {
@@ -81,27 +84,24 @@
           ]
         }
       ],
-      "NSAppleEventsUsageDescription": "An application in Hyper wants to use AppleScript.",
-      "NSCalendarsUsageDescription": "An application in Hyper wants to access Calendar data.",
-      "NSCameraUsageDescription": "An application in Hyper wants to use the Camera.",
-      "NSContactsUsageDescription": "An application in Hyper wants to access your Contacts.",
-      "NSDesktopFolderUsageDescription": "An application in Hyper wants to access the Desktop folder.",
-      "NSDocumentsFolderUsageDescription": "An application in Hyper wants to access the Documents folder.",
-      "NSDownloadsFolderUsageDescription": "An application in Hyper wants to access the Downloads folder.",
-      "NSFileProviderDomainUsageDescription": "An application in Hyper wants to access files managed by a file provider.",
-      "NSFileProviderPresenceUsageDescription": "An application in Hyper wants to be informed when other apps access files that it manages.",
-      "NSLocationUsageDescription": "An application in Hyper wants to access your location information.",
-      "NSMicrophoneUsageDescription": "An application in Hyper wants to use your microphone.",
-      "NSMotionUsageDescription": "An application in Hyper wants to use the device’s accelerometer.",
-      "NSNetworkVolumesUsageDescription": "An application in Hyper wants to access files on a network volume.",
-      "NSPhotoLibraryUsageDescription": "An application in Hyper wants to access the photo library.",
-      "NSRemindersUsageDescription": "An application in Hyper wants to access your reminders.",
-      "NSRemovableVolumesUsageDescription": "An application in Hyper wants to access files on a removable volume.",
-      "NSSpeechRecognitionUsageDescription": "An application in Hyper wants to send user data to Apple’s speech recognition servers.",
-      "NSSystemAdministrationUsageDescription": "The operation being performed by an application in Hyper requires elevated permission.",
-      "SUPublicEDKey": "PasstyI8TVmTzH+i0ICnqwn2Z6BpqwOjcMwpyKhSFXk=",
-      "SUEnableAutomaticChecks": true,
-      "SUAutomaticallyUpdate": true
+      "NSAppleEventsUsageDescription": "An application in Chatty wants to use AppleScript.",
+      "NSCalendarsUsageDescription": "An application in Chatty wants to access Calendar data.",
+      "NSCameraUsageDescription": "An application in Chatty wants to use the Camera.",
+      "NSContactsUsageDescription": "An application in Chatty wants to access your Contacts.",
+      "NSDesktopFolderUsageDescription": "An application in Chatty wants to access the Desktop folder.",
+      "NSDocumentsFolderUsageDescription": "An application in Chatty wants to access the Documents folder.",
+      "NSDownloadsFolderUsageDescription": "An application in Chatty wants to access the Downloads folder.",
+      "NSFileProviderDomainUsageDescription": "An application in Chatty wants to access files managed by a file provider.",
+      "NSFileProviderPresenceUsageDescription": "An application in Chatty wants to be informed when other apps access files that it manages.",
+      "NSLocationUsageDescription": "An application in Chatty wants to access your location information.",
+      "NSMicrophoneUsageDescription": "An application in Chatty wants to use your microphone.",
+      "NSMotionUsageDescription": "An application in Chatty wants to use the device’s accelerometer.",
+      "NSNetworkVolumesUsageDescription": "An application in Chatty wants to access files on a network volume.",
+      "NSPhotoLibraryUsageDescription": "An application in Chatty wants to access the photo library.",
+      "NSRemindersUsageDescription": "An application in Chatty wants to access your reminders.",
+      "NSRemovableVolumesUsageDescription": "An application in Chatty wants to access files on a removable volume.",
+      "NSSpeechRecognitionUsageDescription": "An application in Chatty wants to send user data to Apple’s speech recognition servers.",
+      "NSSystemAdministrationUsageDescription": "The operation being performed by an application in Chatty requires elevated permission."
     },
     "darkModeSupport": true
   },

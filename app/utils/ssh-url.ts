@@ -4,7 +4,7 @@ import parseUrl from 'parse-url';
 
 import type {SSHDestination} from '../../typings/common';
 
-// An `ssh://` URL can be handed to Hyper by any web page, document or mail
+// An `ssh://` URL can be handed to Chatty by any web page, document or mail
 // client, and the destination it describes ends up being written into an
 // interactive shell session. Every component is therefore treated as untrusted
 // input and validated against a conservative allowlist: anything that is not
@@ -83,7 +83,7 @@ export const parseSSHUrl = (url: string): SSHDestination | null => {
     return null;
   }
 
-  // Hyper only registers itself for `ssh://`, and the command it builds is an
+  // Chatty only registers itself for `ssh://`, and the command it builds is an
   // `ssh` invocation, so no other scheme may be accepted here.
   if (parsed.protocol !== 'ssh') {
     return null;

@@ -31,7 +31,7 @@ const checkConfig = () => {
     return true;
   }
   let msg = chalk.red(`Error! Config file not found: ${api.configPath}\n`);
-  msg += 'Please launch Hyper and retry.';
+  msg += 'Please launch Chatty and retry.';
   console.error(msg);
   process.exit(1);
 };
@@ -150,7 +150,7 @@ args.command(
         if (entries.length === 0) {
           spinner.fail();
           console.error(chalk.red(`Your search '${query}' did not match any plugins`));
-          console.error(`${chalk.red('Try')} ${chalk.green('hyper ls-remote')}`);
+          console.error(`${chalk.red('Try')} ${chalk.green('chatty ls-remote')}`);
           process.exit(1);
         } else {
           const msg = columnify(entries);
@@ -200,7 +200,7 @@ args.command(
 
 args.command(
   'version',
-  'Show the version of hyper',
+  'Show the version of Chatty',
   () => {
     console.log(version);
     process.exit(0);
@@ -208,13 +208,13 @@ args.command(
   []
 );
 
-args.command('<default>', 'Launch Hyper');
+args.command('<default>', 'Launch Chatty');
 
 args.option(['v', 'verbose'], 'Verbose mode', false);
 
 const main = (argv: string[]) => {
   const flags = args.parse(argv, {
-    name: 'hyper',
+    name: 'chatty',
     version: false,
     mri: {
       boolean: ['v', 'verbose']
@@ -228,7 +228,9 @@ const main = (argv: string[]) => {
   }
 
   const env = Object.assign({}, process.env, {
-    // this will signal Hyper that it was spawned from this module
+    // this will signal the app that it was spawned from this module
+    CHATTY_CLI: '1',
+    // The name plugins written for the original terminal look for.
     HYPER_CLI: '1',
     ELECTRON_NO_ATTACH_CONSOLE: '1'
   });
@@ -256,8 +258,8 @@ const main = (argv: string[]) => {
   if (!flags.verbose) {
     options['stdio'] = 'ignore';
     if (process.platform === 'darwin') {
-      //Use `open` to prevent multiple Hyper process
-      const cmd = `open -b com.quineglobal.hyper ${args_}`;
+      //Use `open` to prevent multiple Chatty processes
+      const cmd = `open -b com.chatcli.chatty ${args_}`;
       const opts = {
         env
       };

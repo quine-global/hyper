@@ -14,7 +14,7 @@ const darwinMenu = (
     label: `${app.name}`,
     submenu: [
       {
-        label: 'About Hyper',
+        label: 'About Chatty',
         click() {
           showAbout();
         }
@@ -22,7 +22,7 @@ const darwinMenu = (
       {
         label: 'Check for Updates…',
         click() {
-          checkForUpdatesNow();
+          void checkForUpdatesNow();
         }
       },
       {

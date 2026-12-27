@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 
 import {exec, execFile} from 'child_process';
-import {writeFileSync} from 'fs';
+import {readFileSync, readdirSync, writeFileSync} from 'fs';
 import {resolve, basename} from 'path';
 import {promisify} from 'util';
 
@@ -21,6 +21,7 @@ import {plugs} from './config/paths';
 import notify from './notify';
 import {availableExtensions} from './plugins/extensions';
 import {install} from './plugins/install';
+import {preferInstalled, updateRange} from './utils/builtin-plugins';
 import mapKeys from './utils/map-keys';
 
 // local storage
@@ -28,6 +29,7 @@ const cache = new Config();
 
 const path = plugs.base;
 const localPath = plugs.local;
+const builtinPath = plugs.builtin;
 
 patchModuleLoad();
 
@@ -37,8 +39,10 @@ let paths = getPaths();
 let id = getId(plugins);
 let modules = requirePlugins();
 
+// What decides whether an install is due: the user's plugins, and the
+// built-in ones this Chatty carries (a new Chatty brings new versions).
 function getId(plugins_: any) {
-  return JSON.stringify(plugins_);
+  return JSON.stringify({...plugins_, builtin: getBundledPlugins()});
 }
 
 const watchers: (() => unknown)[] = [];
@@ -100,9 +104,9 @@ function checkDeprecatedExtendKeymaps() {
 
 let updating = false;
 
-function updatePlugins({force = false} = {}) {
+function updatePlugins({force = false, quiet = false} = {}) {
   if (updating) {
-    return notify('Plugin update in progress');
+    return quiet ? undefined : notify('Plugin update in progress');
   }
   updating = true;
   syncPackageJSON();
@@ -111,7 +115,11 @@ function updatePlugins({force = false} = {}) {
     updating = false;
 
     if (err) {
-      notify('Error updating plugins.', err, {error: err});
+      if (quiet) {
+        console.error('[plugins] update check failed:', err);
+      } else {
+        notify('Error updating plugins.', err, {error: err});
+      }
     } else {
       // flag successful plugin update
       cache.set('hyper.plugins', id_);
@@ -128,7 +136,8 @@ function updatePlugins({force = false} = {}) {
       const loaded = modules.length;
       const total = paths.plugins.length + paths.localPlugins.length;
       const pluginVersions = JSON.stringify(getPluginVersions());
-      const changed = cache.get('hyper.plugin-versions') !== pluginVersions && loaded === total;
+      // A first run has nothing stored: with no plugins of the user's, that is no change.
+      const changed = (cache.get('hyper.plugin-versions') ?? '[]') !== pluginVersions && loaded === total;
       cache.set('hyper.plugin-versions', pluginVersions);
 
       // notify watchers
@@ -148,8 +157,10 @@ function updatePlugins({force = false} = {}) {
   });
 }
 
+// The user's plugins: the built-in ones come and go with Chatty itself, and
+// are not something to announce as "updated".
 function getPluginVersions() {
-  const paths_ = paths.plugins.concat(paths.localPlugins);
+  const paths_ = paths.plugins.concat(paths.localPlugins).filter((path_) => path_.indexOf(builtinPath) !== 0);
   return paths_.map((path_) => {
     let version: string | null = null;
     try {
@@ -170,7 +181,7 @@ function clearCache() {
 
   // clear require cache
   for (const entry in require.cache) {
-    if (entry.indexOf(path) === 0 || entry.indexOf(localPath) === 0) {
+    if (entry.indexOf(path) === 0 || entry.indexOf(localPath) === 0 || entry.indexOf(builtinPath) === 0) {
       delete require.cache[entry];
     }
   }
@@ -191,6 +202,12 @@ if (cache.get('hyper.plugins') !== id || process.env.HYPER_FORCE_UPDATE) {
   setTimeout(() => {
     updatePlugins();
   }, 1000);
+} else if (config.getConfig()?.autoUpdatePlugins) {
+  // Every launch looks for newer versions, of the built-in plugins included.
+  // Quietly: being offline is not something to report at each start.
+  setTimeout(() => {
+    updatePlugins({quiet: true});
+  }, 5000);
 }
 
 (() => {
@@ -205,15 +222,15 @@ if (cache.get('hyper.plugins') !== id || process.env.HYPER_FORCE_UPDATE) {
 })();
 
 function syncPackageJSON() {
-  const dependencies = toDependencies(plugins);
+  const dependencies: Record<string, string> = {...builtinDependencies(), ...toDependencies(plugins)};
   const pkg = {
-    name: 'hyper-plugins',
-    description: 'Auto-generated from `hyper.json`!',
+    name: 'chatty-plugins',
+    description: 'Auto-generated from `chatty.json`!',
     private: true,
     version: '0.0.1',
-    repository: 'quine-global/hyper',
+    repository: 'diillson/chatty',
     license: 'MIT',
-    homepage: 'https://hyper.is',
+    homepage: 'https://github.com/diillson/chatty',
     dependencies
   };
 
@@ -259,11 +276,77 @@ export const subscribe = (fn: () => unknown) => {
   };
 };
 
+// The plugins Chatty ships with, by name, with the version bundled in the app.
+function getBundledPlugins(): Record<string, string> {
+  const bundled: Record<string, string> = {};
+  let names: string[] = [];
+  try {
+    names = readdirSync(builtinPath);
+  } catch (_err) {
+    // A checkout that never fetched them.
+  }
+  for (const name of names) {
+    try {
+      bundled[name] = require(resolve(builtinPath, name, 'package.json')).version;
+    } catch (_err) {
+      // Not a plugin.
+    }
+  }
+  return bundled;
+}
+
+// The built-in plugins Chatty manages. One the user lists in `plugins` or
+// `localPlugins` is theirs (another version, a checkout), and
+// `disabledBuiltinPlugins` in the config turns one off.
+function getManagedBuiltins(): Record<string, string> {
+  const listed = new Set(
+    [...Object.keys(toDependencies(plugins)), ...plugins.localPlugins].map((name) => basename(name))
+  );
+  const disabled = new Set(config.getConfig()?.disabledBuiltinPlugins ?? []);
+  const managed: Record<string, string> = {};
+  for (const [name, version] of Object.entries(getBundledPlugins())) {
+    if (!listed.has(name) && !disabled.has(name)) {
+      managed[name] = version;
+    }
+  }
+  return managed;
+}
+
+// What npm is asked for, so that the built-in plugins update like any other.
+function builtinDependencies(): Record<string, string> {
+  const dependencies: Record<string, string> = {};
+  for (const [name, version] of Object.entries(getManagedBuiltins())) {
+    const range = updateRange(version);
+    if (range) {
+      dependencies[name] = range;
+    }
+  }
+  return dependencies;
+}
+
+// Each built-in plugin from where its newest copy is: the one npm installed,
+// when it is newer than the bundled one, or the bundled one.
+function getBuiltinPaths() {
+  return Object.entries(getManagedBuiltins()).map(([name, bundled]) => {
+    const installedPath = resolve(path, 'node_modules', name);
+    let installed: string | undefined;
+    try {
+      installed = JSON.parse(readFileSync(resolve(installedPath, 'package.json'), 'utf8')).version;
+    } catch (_err) {
+      // Not installed (yet).
+    }
+    return preferInstalled(bundled, installed) ? installedPath : resolve(builtinPath, name);
+  });
+}
+
 function getPaths() {
   const result = {
-    plugins: plugins.plugins.map((name) => {
-      return resolve(path, 'node_modules', name.split('#')[0]);
-    }),
+    plugins: [
+      ...getBuiltinPaths(),
+      ...plugins.plugins.map((name) => {
+        return resolve(path, 'node_modules', name.split('#')[0]);
+      })
+    ],
     localPlugins: plugins.localPlugins.map((name) => {
       return resolve(localPath, name);
     })
@@ -277,7 +360,7 @@ export {getPaths};
 
 // get paths from renderer
 export const getBasePaths = () => {
-  return {path, localPath};
+  return {path, localPath, builtinPath};
 };
 
 function requirePlugins(): any[] {
@@ -291,8 +374,8 @@ function requirePlugins(): any[] {
       mod = require(path_);
       const exposed = mod && Object.keys(mod).some((key) => availableExtensions.has(key));
       if (!exposed) {
-        console.warn('[plugins] plugin exposes no Hyper API methods:', path_);
-        notify('Plugin error!', `${`Plugin "${basename(path_)}" does not expose any `}Hyper extension API methods`);
+        console.warn('[plugins] plugin exposes no extension API methods:', path_);
+        notify('Plugin error!', `${`Plugin "${basename(path_)}" does not expose any `}extension API methods`);
         return;
       }
 

@@ -1,0 +1,30 @@
+name: CI
+
+# Lint, unit tests and the production build, on Linux. The installers for the
+# three systems are built by release.yml, on a version tag: the macOS and
+# Windows runners are slow to get and to run, so they are kept for releases.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'assets/**', 'LICENSE', 'NOTICE']
+  pull_request:
+    paths-ignore: ['**.md', 'assets/**', 'LICENSE', 'NOTICE']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # In the image the releases are built in, so both see the same toolchain.
+      - run: docker run --rm -e CI=true -v "$PWD:/w" -w /w docker.io/library/node:22-bookworm bin/ci/build.sh check

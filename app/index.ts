@@ -1,12 +1,12 @@
 // eslint-disable-next-line import/order
 import {cfgPath} from './config/paths';
 
-// Print diagnostic information for a few arguments instead of running Hyper.
+// Print diagnostic information for a few arguments instead of running Chatty.
 if (['--help', '-v', '--version'].includes(process.argv[1])) {
   const {version} = require('./package');
-  console.log(`Hyper version ${version}`);
-  console.log('Hyper does not accept any command line arguments. Please modify the config file instead.');
-  console.log(`Hyper configuration file located at: ${cfgPath}`);
+  console.log(`Chatty version ${version}`);
+  console.log('Chatty does not accept any command line arguments. Please modify the config file instead.');
+  console.log(`Chatty configuration file located at: ${cfgPath}`);
   process.exit();
 }
 
@@ -63,7 +63,7 @@ app.getLastFocusedWindow = () => {
 console.log('Disabling Chromium GPU blacklist');
 app.commandLine.appendSwitch('ignore-gpu-blacklist');
 
-if (process.env.HYPER_DISABLE_GPU) {
+if (process.env.CHATTY_DISABLE_GPU || process.env.HYPER_DISABLE_GPU) {
   app.commandLine.appendSwitch('in-process-gpu');
 }
 
@@ -265,10 +265,10 @@ app.on('ready', () => {
       if (!isDev) {
         // check if should be set/removed as default ssh protocol client
         if (config.getConfig().defaultSSHApp && !app.isDefaultProtocolClient('ssh')) {
-          console.log('Setting Hyper as default client for ssh:// protocol');
+          console.log('Setting Chatty as default client for ssh:// protocol');
           app.setAsDefaultProtocolClient('ssh');
         } else if (!config.getConfig().defaultSSHApp && app.isDefaultProtocolClient('ssh')) {
-          console.log('Removing Hyper from default client for ssh:// protocol');
+          console.log('Removing Chatty from default client for ssh:// protocol');
           app.removeAsDefaultProtocolClient('ssh');
         }
         void installCLI(false);

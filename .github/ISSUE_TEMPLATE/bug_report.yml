@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Chatty does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Chatty version
+      description: Chatty → About Chatty (Help → About Chatty on Linux and Windows)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options: [macOS (Apple Silicon), macOS (Intel), Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: shell
+    attributes:
+      label: Shell
+      placeholder: zsh, bash, PowerShell, fish…
+  - type: textarea
+    id: config
+    attributes:
+      label: chatty.json
+      description: Your config, without secrets. Does it also happen with the default config?
+      render: json

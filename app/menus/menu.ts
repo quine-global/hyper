@@ -60,11 +60,11 @@ export const createMenu = (
         Renderers: ${renderers}
         Plugins: ${pluginList}
 
-        Maintained by QUINE Global
-        Copyright © 2025
+        The terminal with the ChatCLI agent built in.
+        https://github.com/diillson/chatty
 
-        Created by Guillermo Rauch
-        Copyright © 2022 Vercel, Inc.
+        Built on the open-source terminal created by Guillermo Rauch
+        (© Vercel, Inc.) and maintained by QUINE Global. MIT License.
       `
         .split('\n')
         .map((z) => z.trim())

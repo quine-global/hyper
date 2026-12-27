@@ -1,70 +1,142 @@
 <p align="center">
-<a href="https://hyper.quineglobal.com/"><img alt="hyper - modern web-based terminal" height=150 src="https://github.com/user-attachments/assets/3096f20a-8116-45ce-8c5e-0f1106107484"></a>
+  <img src="assets/logo.png" width="160" alt="Chatty">
 </p>
 
-<p>
-  <a aria-label="Vercel logo" href="https://vercel.com"><img 
-    src="https://img.shields.io/badge/MADE%20BY%20Vercel-000000.svg?style=for-the-badge&logo=vercel&labelColor=000000&logoWidth=20"
-  /></a> <a aria-label="Quine logo" href="https://quineglobal.com"><img
-     width="143" height="28" alt="forked-by-quine" src="https://github.com/user-attachments/assets/57decaa2-7d8c-4d13-ada7-ff6b964346f7"
-  /></a>
+<h1 align="center">Chatty</h1>
+
+<p align="center">
+  The terminal with the <a href="https://github.com/diillson/chatcli">ChatCLI</a> agent built in.<br>
+  macOS · Linux · Windows
 </p>
 
-<a href="https://www.irccloud.com/invite?channel=%23%23quine&amp;hostname=irc.libera.chat&amp;port=6697&amp;ssl=1" target="_blank"><img src="https://img.shields.io/badge/IRC-%23%23quine-1e72ff.svg?style=flat"  height="20"></a> [![Node CI](https://github.com/quine-global/hyper/actions/workflows/ci.yml/badge.svg?branch=canary)](https://github.com/quine-global/hyper/actions/workflows/ci.yml)
+<p align="center">
+  <a href="README_PT.md">Português</a> ·
+  <a href="https://chatcli.edilsonfreitas.com/terminal/overview">Documentation</a> ·
+  <a href="https://github.com/diillson/chatty/releases/latest">Download</a>
+</p>
 
-A terminal built on web technologies, forked from [Vercel's Hyper](https://hyper.is/). We care deeply about aesthetics and a modern feel. Visit [hyper.quineglobal.com](https://hyper.quineglobal.com/) to learn more.
+---
+
+Chatty is a terminal that understands what happens in it. Every command you
+run becomes a block with its output and exit code, and the ChatCLI agent sits
+in a panel beside your shell, with that context at hand:
+
+- **Command blocks.** Each command, its output and its exit code are one unit
+  you can copy, explain, fix or hand to the agent.
+- **Commands from a description.** Type `# find the ten largest files here` at
+  the prompt and get the command, ready to review and run.
+- **One-click fixes.** A command failed? Ask for the fix on the block itself.
+- **The agent beside your shell.** Chat, code and agent modes, slash commands,
+  permission prompts before anything runs.
+- **Guided setup.** No ChatCLI on the machine yet? The panel walks you through
+  installing and signing in, without leaving the terminal.
+
+## The ChatCLI ecosystem
+
+Chatty is one of three projects that work together:
+
+```mermaid
+flowchart LR
+  A["<b>Chatty</b><br>the terminal"] -->|ships with| B["<b>chatcli-plugin</b><br>blocks, panel, fixes"]
+  B -->|talks to, over ACP| C["<b>ChatCLI</b><br>the agent"]
+  C -->|any provider| D["LLMs"]
+```
+
+| Project | What it is | Use it when |
+|---|---|---|
+| [ChatCLI](https://github.com/diillson/chatcli) | The agent: a CLI that talks to every major LLM provider, with tools, memory, skills and plugins | You want the agent, in any terminal, editor, browser or chat app |
+| [chatcli-plugin](https://github.com/diillson/chatcli-plugin) | The terminal integration: command blocks, the side panel, fixes and descriptions | You already have a terminal that takes this kind of plugin and want ChatCLI in it |
+| **Chatty** (this repository) | A terminal with chatcli-plugin already inside | You want everything working from the first launch |
+
+All three are documented at
+[chatcli.edilsonfreitas.com](https://chatcli.edilsonfreitas.com/terminal/overview).
 
 ## Install
 
-With [Homebrew](https://brew.sh), on macOS or x86_64 Linux:
+Download the installer for your system from the
+[latest release](https://github.com/diillson/chatty/releases/latest):
+
+| System | File |
+|---|---|
+| macOS (Apple Silicon) | `Chatty-<version>-mac-arm64.dmg` |
+| macOS (Intel) | `Chatty-<version>-mac-x64.dmg` |
+| Windows (x64 and ARM64) | `Chatty-<version>.exe` |
+| Debian, Ubuntu | `Chatty-<version>-amd64.deb` |
+| Fedora, RHEL | `Chatty-<version>-x86_64.rpm` |
+| Arch | `Chatty-<version>-x64.pacman` |
+| Any Linux | `Chatty-<version>-x86_64.AppImage` |
+
+The installers are not code-signed yet, so the system asks before the first
+launch:
+
+- **macOS:** open the app once, then allow it in System Settings → Privacy &
+  Security → *Open Anyway*.
+- **Windows:** in the SmartScreen dialog, choose *More info* → *Run anyway*.
+
+`SHA256SUMS` in each release lets you check what you downloaded.
+
+### ChatCLI
+
+Chatty works as a terminal on its own. The agent features need
+[ChatCLI](https://github.com/diillson/chatcli) on the machine; if it is not
+there, open the panel (`Cmd+Shift+L`, or `Alt+Shift+L` on Linux and Windows)
+and follow the guide, which installs and configures it from inside Chatty.
+
+## Keys
+
+| Action | macOS | Linux and Windows |
+|---|---|---|
+| Open or close the agent panel | `Cmd+Shift+L` | `Alt+Shift+L` |
+| Ask for a command | `Cmd+Shift+K` | `Alt+Shift+K` |
+| Explain the last command | `Cmd+Shift+E` | `Alt+Shift+E` |
+| Fix the last command | `Cmd+Shift+X` | `Alt+Shift+X` |
+| Attach the last command to the chat | `Cmd+Shift+A` | `Alt+Shift+A` |
+
+The full walk-through, with screenshots, is in the
+[tutorial](https://chatcli.edilsonfreitas.com/terminal/tutorial).
+
+## Configuration
+
+Chatty reads `chatty.json` (Chatty → Preferences):
+
+| System | Location |
+|---|---|
+| macOS, Linux | `~/.config/Chatty/chatty.json` |
+| Windows | `%APPDATA%\Chatty\chatty.json` |
+
+The agent's settings live under `config.chatcli` and are described in the
+[plugin's documentation](https://chatcli.edilsonfreitas.com/terminal/plugin).
+Two settings are Chatty's own:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `disabledBuiltinPlugins` | `[]` | `["chatcli-plugin"]` starts Chatty as a plain terminal |
+| `disableAutoUpdates` | `false` | `true` stops the check for new releases |
+
+Chatty tells you when a new release is out and links to it. It never downloads
+or replaces itself.
+
+### Plugins and themes
+
+Chatty loads plugins and themes from npm: add their names to `plugins` in
+`chatty.json`, or run `chatty i <name>`. See [PLUGINS.md](PLUGINS.md) for the
+extension API.
+
+## Build from source
+
+Node 22 and [pnpm](https://pnpm.io) (through `corepack enable`):
 
 ```sh
-brew tap quine/tap https://git.quineglobal.com/quine-global/homebrew-tap.git
-brew trust quine/tap
-brew install --cask quine-hyper
+pnpm install
+pnpm run dev      # in one terminal: compiles and watches
+pnpm run app      # in another: runs the app
+pnpm run dist     # builds the installers for this system into dist/
 ```
 
-The tap URL is required: without one, `brew tap` assumes a GitHub repo. Homebrew
-refuses to load casks from a tap you haven't trusted, hence `brew trust`. On
-macOS this installs `Hyper.app` and the `hyper` command, like the official
-`hyper` cask, so only one of the two can be installed. Update with
-`brew upgrade --cask quine-hyper`.
+`pnpm run icons` regenerates every icon from `assets/logo.svg`.
 
-Tapped it from the old address (`forge.quinefoundation.com`)? Point it at the
-new one:
+## Credits and license
 
-```sh
-brew tap --custom-remote quine/tap https://git.quineglobal.com/quine-global/homebrew-tap.git
-```
-
-### Debian and Ubuntu
-
-From Quine Global's apt repo, signed with key
-`06249465F4C6A0A851211266772797169CE1D647`:
-
-```sh
-sudo install -d /etc/apt/keyrings
-sudo curl -fsSLo /etc/apt/keyrings/quine-packages.asc https://packages.quineglobal.com/quine-packages.asc
-sudo curl -fsSLo /etc/apt/sources.list.d/hyper.sources https://packages.quineglobal.com/hyper.sources
-sudo apt update && sudo apt install hyper
-```
-
-### Fedora and RHEL
-
-```sh
-sudo curl -fsSLo /etc/yum.repos.d/hyper.repo https://packages.quineglobal.com/hyper.repo
-sudo dnf install hyper
-```
-
-On Fedora Atomic (Silverblue, Kinoite, Aurora…), put the same file in
-`/etc/yum.repos.d/` and run `rpm-ostree install hyper`.
-
-Updates then come with the rest of the system (`apt upgrade`, `dnf upgrade`).
-For canary builds, use `hyper-canary.sources` or `hyper-canary.repo` instead.
-
-## Development
-
-1. Enable pnpm via Corepack (one-time): `corepack enable pnpm`
-2. Install dependencies: `pnpm install`
-3. Start dev build: `pnpm run dev`
-4. In another terminal: `pnpm run app`
+Chatty is built on the open-source terminal created by Guillermo Rauch at
+Vercel and maintained by QUINE Global, and keeps its MIT license. See
+[LICENSE](LICENSE) and [NOTICE](NOTICE).

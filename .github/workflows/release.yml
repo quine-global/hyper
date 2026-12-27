@@ -1,0 +1,159 @@
+name: Release
+
+# On every push to main, release-please keeps a release pull request open
+# with the next version and the changelog. Merging that pull request creates
+# the tag and the GitHub release, and the jobs below build the installers for
+# Linux, macOS and Windows and attach them to it.
+#
+# Run by hand with a tag to (re)build the installers of a release that
+# exists: what is already attached is replaced, nothing else is touched.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to (re)build the installers for, such as v0.1.0
+        required: true
+        type: string
+
+# Read-only by default: each job declares what it needs.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release pull request and release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.manual.outputs.tag || steps.rp.outputs.tag_name }}
+      build: ${{ steps.manual.outputs.build || steps.rp.outputs.release_created }}
+    steps:
+      - name: The release to rebuild
+        id: manual
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::tag must look like v1.2.3, got '$TAG'"
+            exit 1
+          fi
+          # Only a release that exists: this path never creates one.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "build=true" >> "$GITHUB_OUTPUT"
+
+      # GH_RELEASE_TOKEN (a token of a maintainer), when set, makes the
+      # release pull request run CI like any other; the job token opens it
+      # too, but GitHub starts no workflows for what the job token creates.
+      - name: Release Please
+        id: rp
+        if: github.event_name == 'push'
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          token: ${{ secrets.GH_RELEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  linux:
+    name: Linux x64
+    needs: release-please
+    if: needs.release-please.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - run: docker run --rm -e CI=true -e TAG -v "$PWD:/w" -w /w docker.io/library/node:22-bookworm bin/ci/build.sh linux
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/*.deb dist/*.rpm dist/*.AppImage dist/*.pacman --clobber
+
+  macos:
+    name: macOS x64 and arm64
+    needs: release-please
+    if: needs.release-please.outputs.build == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.2
+      - run: bin/ci/build.sh mac
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/*.dmg dist/*-mac-*.zip --clobber
+
+  windows:
+    name: Windows x64 and arm64
+    needs: release-please
+    if: needs.release-please.outputs.build == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.2
+      # Git's bash by its full path ("bash" alone could be WSL's).
+      - shell: cmd
+        run: '"C:\Program Files\Git\bin\bash.exe" bin/ci/build.sh win'
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/*.exe --clobber
+
+  checksums:
+    name: Checksums
+    needs: [release-please, linux, macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: SHA256SUMS of everything attached
+        run: |
+          set -euo pipefail
+          mkdir assets && cd assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY"
+          rm -f SHA256SUMS
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"

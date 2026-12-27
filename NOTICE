@@ -1,0 +1,13 @@
+Chatty
+Copyright (c) 2026 the ChatCLI authors
+
+Chatty is a derivative of an MIT-licensed terminal:
+
+  Copyright (c) 2018 Vercel, Inc.          https://github.com/vercel/hyper
+  Maintained since 2024 by QUINE Global    https://github.com/quine-global/hyper
+
+The original copyright and permission notice is kept in LICENSE, as that
+license requires. CONTRIBUTORS.md lists the people who built the original.
+
+Chatty ships with chatcli-plugin (Apache-2.0),
+https://github.com/diillson/chatcli-plugin

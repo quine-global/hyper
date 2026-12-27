@@ -1,21 +1,21 @@
 !macro customInstall
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Hyper" "" "Open &Hyper here"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Hyper" "Icon" `"$appExe"`
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Hyper\command" "" `"$appExe" "%V"`
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Chatty" "" "Open &Chatty here"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Chatty" "Icon" `"$appExe"`
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Chatty\command" "" `"$appExe" "%V"`
 
-  WriteRegStr HKCU "Software\Classes\Directory\shell\Hyper" "" "Open &Hyper here"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\Hyper" "Icon" `"$appExe"`
-  WriteRegStr HKCU "Software\Classes\Directory\shell\Hyper\command" "" `"$appExe" "%V"`
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Chatty" "" "Open &Chatty here"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Chatty" "Icon" `"$appExe"`
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Chatty\command" "" `"$appExe" "%V"`
 
-  WriteRegStr HKCU "Software\Classes\Drive\shell\Hyper" "" "Open &Hyper here"
-  WriteRegStr HKCU "Software\Classes\Drive\shell\Hyper" "Icon" `"$appExe"`
-  WriteRegStr HKCU "Software\Classes\Drive\shell\Hyper\command" "" `"$appExe" "%V"`
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Chatty" "" "Open &Chatty here"
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Chatty" "Icon" `"$appExe"`
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Chatty\command" "" `"$appExe" "%V"`
 !macroend
 
 !macro customUnInstall
-  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\Hyper"
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\Hyper"
-  DeleteRegKey HKCU "Software\Classes\Drive\shell\Hyper"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\Chatty"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\Chatty"
+  DeleteRegKey HKCU "Software\Classes\Drive\shell\Chatty"
 !macroend
 
 !macro customInstallMode
@@ -27,13 +27,11 @@
   !ifdef APP_ARM64
     !ifndef APP_64
       ${IfNot} ${IsNativeARM64}
-        MessageBox MB_OK|MB_ICONSTOP "This installer is for ARM64 versions of Windows only. Please download the standard Hyper installer instead." /SD IDOK
+        MessageBox MB_OK|MB_ICONSTOP "This installer is for ARM64 versions of Windows only. Please download the standard Chatty installer instead." /SD IDOK
         SetErrorLevel 1
         Quit
       ${EndIf}
     !endif
   !endif
 
-  IfFileExists $LOCALAPPDATA\Hyper\Update.exe 0 +2
-  nsExec::Exec '"$LOCALAPPDATA\Hyper\Update.exe" --uninstall -s'
 !macroend

@@ -1,0 +1,57 @@
+name: Security
+
+# Dependency review on pull requests (new vulnerable or oddly licensed
+# packages fail it) and CodeQL on the app's own TypeScript and JavaScript.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'assets/**']
+  pull_request:
+    paths-ignore: ['**.md', 'assets/**']
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          # The bundled copy of yarn and generated output are not ours to fix.
+          config: |
+            paths-ignore:
+              - bin/yarn-standalone.js
+              - bin/rimraf-standalone.js
+              - bin/cli.js
+              - target
+              - dist
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

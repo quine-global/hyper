@@ -1,0 +1,27 @@
+name: PR title
+
+# Pull requests are squash-merged, so the title becomes the commit on main
+# that release-please reads to pick the next version and write the changelog.
+# It has to be a Conventional Commit with one type.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional:
+    name: Conventional Commit title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: [^ ].*$'
+          if ! [[ "$TITLE" =~ $pattern ]]; then
+            echo "::error::The title must be a Conventional Commit, such as 'fix(updater): tell apart a draft release'. Got: $TITLE"
+            exit 1
+          fi

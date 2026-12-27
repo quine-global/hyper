@@ -30,10 +30,10 @@ const addSymlink = async (silent: boolean) => {
   try {
     const isInstalled = await checkInstall();
     if (isInstalled) {
-      console.log('Hyper CLI already in PATH');
+      console.log('Chatty CLI already in PATH');
       return;
     }
-    console.log('Linking HyperCLI');
+    console.log('Linking the Chatty CLI');
     if (!existsSync(path.dirname(cliLinkPath))) {
       try {
         mkdirpSync(path.dirname(cliLinkPath));
@@ -53,7 +53,7 @@ const addSymlink = async (silent: boolean) => {
     // Need sudo access to create symlink
     if (err.code === 'EACCES' && !silent) {
       const result = await dialog.showMessageBox({
-        message: `You need to grant elevated privileges to add Hyper CLI to PATH
+        message: `You need to grant elevated privileges to add Chatty CLI to PATH
 Or you can run
 sudo ln -sf "${cliScriptPath}" "${cliLinkPath}"`,
         type: 'info',
@@ -61,7 +61,7 @@ sudo ln -sf "${cliScriptPath}" "${cliLinkPath}"`,
       });
       if (result.response === 0) {
         try {
-          await sudoExec(`ln -sf "${cliScriptPath}" "${cliLinkPath}"`, {name: 'Hyper'});
+          await sudoExec(`ln -sf "${cliScriptPath}" "${cliLinkPath}"`, {name: 'Chatty'});
           return;
         } catch (_error) {
           error = (_error as any[])[0];
@@ -83,10 +83,8 @@ const addBinToUserPath = () => {
       const Registry = require('native-reg') as typeof NativeReg;
       const envKey = Registry.openKey(Registry.HKCU, 'Environment', Registry.Access.ALL_ACCESS)!;
 
-      // C:\Users\<user>\AppData\Local\Programs\hyper\resources\bin
+      // C:\Users\<user>\AppData\Local\Programs\chatty\resources\bin
       const binPath = path.dirname(cliScriptPath);
-      // C:\Users\<user>\AppData\Local\hyper
-      const oldPath = path.resolve(process.env.LOCALAPPDATA!, 'hyper');
 
       const items = Registry.enumValueNames(envKey);
       const pathItem = items.find((item) => item.toUpperCase() === 'PATH');
@@ -102,23 +100,19 @@ const addBinToUserPath = () => {
           return;
         }
         const value = Registry.queryValue(envKey, pathItem) as string;
-        let pathParts = value.split(';');
+        const pathParts = value.split(';');
         const existingPath = pathParts.includes(binPath);
-        const existingOldPath = pathParts.some((pathPart) => pathPart.startsWith(oldPath));
-        if (existingPath && !existingOldPath) {
-          console.log('Hyper CLI already in PATH');
+        if (existingPath) {
+          console.log('Chatty CLI already in PATH');
           Registry.closeKey(envKey);
           resolve();
           return;
         }
 
-        // Because nsis install path is different from squirrel we need to remove old path if present
-        // and add current path if absent
-        if (existingOldPath) pathParts = pathParts.filter((pathPart) => !pathPart.startsWith(oldPath));
-        if (!pathParts.includes(binPath)) pathParts.push(binPath);
+        pathParts.push(binPath);
         newPathValue = pathParts.join(';');
       }
-      console.log('Adding HyperCLI path (registry)');
+      console.log('Adding the Chatty CLI path (registry)');
       Registry.setValueRaw(envKey, pathItemName, type, Registry.formatString(newPathValue));
       Registry.closeKey(envKey);
       resolve();
@@ -139,11 +133,15 @@ export const installCLI = async (withNotification: boolean) => {
       await addBinToUserPath();
       logNotify(
         withNotification,
-        'Hyper CLI installed',
+        'Chatty CLI installed',
         'You may need to restart your computer to complete this installation process.'
       );
     } catch (err) {
-      logNotify(withNotification, 'Hyper CLI installation failed', `Failed to add Hyper CLI path to user PATH ${err}`);
+      logNotify(
+        withNotification,
+        'Chatty CLI installation failed',
+        `Failed to add Chatty CLI path to user PATH ${err}`
+      );
     }
   } else if (process.platform === 'darwin' || process.platform === 'linux') {
     // AppImages are mounted on run at a temporary path, don't create symlink
@@ -153,11 +151,11 @@ export const installCLI = async (withNotification: boolean) => {
     }
     try {
       await addSymlink(!withNotification);
-      logNotify(withNotification, 'Hyper CLI installed', `Symlink created at ${cliLinkPath}`);
+      logNotify(withNotification, 'Chatty CLI installed', `Symlink created at ${cliLinkPath}`);
     } catch (error) {
-      logNotify(withNotification, 'Hyper CLI installation failed', `${error}`);
+      logNotify(withNotification, 'Chatty CLI installation failed', `${error}`);
     }
   } else {
-    logNotify(withNotification, 'Hyper CLI installation failed', `Unsupported platform ${process.platform}`);
+    logNotify(withNotification, 'Chatty CLI installation failed', `Unsupported platform ${process.platform}`);
   }
 };

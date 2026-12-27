@@ -201,7 +201,7 @@ Module._load = function _load(...args: unknown[]) {
 
 const clearModulesCache = () => {
   // the fs locations where user plugins are stored
-  const {path, localPath} = plugins.getBasePaths();
+  const {path, localPath, builtinPath} = plugins.getBasePaths();
 
   // trigger unload hooks
   modules.forEach((mod) => {
@@ -212,7 +212,7 @@ const clearModulesCache = () => {
 
   // clear require cache
   for (const entry in window.require.cache) {
-    if (entry.indexOf(path) === 0 || entry.indexOf(localPath) === 0) {
+    if (entry.indexOf(path) === 0 || entry.indexOf(localPath) === 0 || entry.indexOf(builtinPath) === 0) {
       // `require` is webpacks', `window.require` is electron's
       delete window.require.cache[entry];
     }

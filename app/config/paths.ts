@@ -7,7 +7,7 @@ import {app} from 'electron';
 
 import isDev from 'electron-is-dev';
 
-const cfgFile = 'hyper.json';
+const cfgFile = 'chatty.json';
 const defaultCfgFile = 'config-default.json';
 const schemaFile = 'schema.json';
 const homeDirectory = homedir();
@@ -15,19 +15,10 @@ const homeDirectory = homedir();
 // If the user defines XDG_CONFIG_HOME they definitely want their config there,
 // otherwise use the home directory in linux/mac and userdata in windows
 let cfgDir = process.env.XDG_CONFIG_HOME
-  ? join(process.env.XDG_CONFIG_HOME, 'Hyper')
+  ? join(process.env.XDG_CONFIG_HOME, 'Chatty')
   : process.platform === 'win32'
     ? app.getPath('userData')
-    : join(homeDirectory, '.config', 'Hyper');
-
-const legacyCfgPath = join(
-  process.env.XDG_CONFIG_HOME !== undefined
-    ? join(process.env.XDG_CONFIG_HOME, 'hyper')
-    : process.platform == 'win32'
-      ? app.getPath('userData')
-      : homedir(),
-  '.hyper.js'
-);
+    : join(homeDirectory, '.config', 'Chatty');
 
 let cfgPath = join(cfgDir, cfgFile);
 const schemaPath = resolve(__dirname, schemaFile);
@@ -52,11 +43,14 @@ const plugins = resolve(cfgDir, 'plugins');
 const plugs = {
   base: plugins,
   local: resolve(plugins, 'local'),
-  cache: resolve(plugins, 'cache')
+  cache: resolve(plugins, 'cache'),
+  // The plugins Chatty ships with (builtin-plugins.json): in the packaged
+  // app's resources, in a checkout where bin/fetch-builtin-plugins.js puts them.
+  builtin: isDev ? resolve(devDir, 'build', 'builtin-plugins') : resolve(process.resourcesPath, 'builtin-plugins')
 };
 const yarn = resolve(__dirname, '../../bin/yarn-standalone.js');
-const cliScriptPath = resolve(__dirname, '../../bin/hyper');
-const cliLinkPath = '/usr/local/bin/hyper';
+const cliScriptPath = resolve(__dirname, '../../bin/chatty');
+const cliLinkPath = '/usr/local/bin/chatty';
 
 const icon = resolve(__dirname, '../static/icon96x96.png');
 
@@ -81,7 +75,6 @@ const defaultPlatformKeyPath = () => {
 export {
   cfgDir,
   cfgPath,
-  legacyCfgPath,
   cfgFile,
   defaultCfg,
   icon,

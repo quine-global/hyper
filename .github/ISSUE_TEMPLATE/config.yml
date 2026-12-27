@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The agent, its providers and models
+    url: https://github.com/diillson/chatcli/issues
+    about: Problems with ChatCLI itself belong in its repository.
+  - name: Command blocks and the agent panel
+    url: https://github.com/diillson/chatcli-plugin/issues
+    about: Problems with what chatcli-plugin draws belong in its repository.
+  - name: Documentation
+    url: https://chatcli.edilsonfreitas.com/terminal/overview
+    about: Install, keys, settings and the tutorial.

@@ -158,7 +158,7 @@
                     "type": "string"
                 },
                 "disableLigatures": {
-                    "description": "if `false` Hyper will use ligatures provided by some fonts",
+                    "description": "if `false` Chatty will use ligatures provided by some fonts",
                     "type": "boolean"
                 },
                 "env": {
@@ -318,22 +318,29 @@
                 {
                     "properties": {
                         "autoUpdatePlugins": {
-                            "description": "if `true` (default), Hyper will update plugins every 5 hours\nyou can also set it to a custom time e.g. `1d` or `2h`",
+                            "description": "if `true` (default), Chatty will update plugins every 5 hours\nyou can also set it to a custom time e.g. `1d` or `2h`",
                             "type": [
                                 "string",
                                 "boolean"
                             ]
                         },
                         "defaultSSHApp": {
-                            "description": "if `true` hyper will be set as the default protocol client for SSH",
+                            "description": "if `true` Chatty will be set as the default protocol client for SSH",
                             "type": "boolean"
                         },
                         "disableAutoUpdates": {
-                            "description": "if `true` hyper will not check for updates",
+                            "description": "if `true` Chatty will not check for updates",
                             "type": "boolean"
                         },
+                        "disabledBuiltinPlugins": {
+                            "description": "names of the plugins Chatty ships with that should not be loaded, e.g. `[\"chatcli-plugin\"]`.\nTakes effect on the next start.",
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
                         "updateChannel": {
-                            "description": "choose either `'stable'` for receiving highly polished, or `'canary'` for less polished but more frequent updates",
+                            "description": "`'stable'` to be told of releases only, `'canary'` to be told of pre-releases as well",
                             "enum": [
                                 "canary",
                                 "stable"
@@ -485,7 +492,7 @@
                             "type": "string"
                         },
                         "disableLigatures": {
-                            "description": "if `false` Hyper will use ligatures provided by some fonts",
+                            "description": "if `false` Chatty will use ligatures provided by some fonts",
                             "type": "boolean"
                         },
                         "env": {
