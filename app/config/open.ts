@@ -1,4 +1,4 @@
-import {exec} from 'child_process';
+import {spawn} from 'child_process';
 
 import {shell} from 'electron';
 
@@ -55,8 +55,12 @@ const hasDefaultSet = () => {
 // This mimics shell.openItem, true if it worked, false if not.
 const openNotepad = (file: string) =>
   new Promise<boolean>((resolve) => {
-    exec(`start notepad.exe ${file}`, (error) => {
-      resolve(!error);
+    // The file is an argument of its own, never part of a command line.
+    const child = spawn('notepad.exe', [file], {detached: true, stdio: 'ignore'});
+    child.once('error', () => resolve(false));
+    child.once('spawn', () => {
+      child.unref();
+      resolve(true);
     });
   });
 

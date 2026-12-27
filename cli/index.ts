@@ -1,6 +1,6 @@
 // This is a CLI tool, using console is OK
 /* eslint no-console: 0 */
-import {spawn, exec} from 'child_process';
+import {spawn, execFile} from 'child_process';
 import type {SpawnOptions} from 'child_process';
 import {existsSync} from 'fs';
 import {isAbsolute, resolve} from 'path';
@@ -259,11 +259,8 @@ const main = (argv: string[]) => {
     options['stdio'] = 'ignore';
     if (process.platform === 'darwin') {
       //Use `open` to prevent multiple Chatty processes
-      const cmd = `open -b com.chatcli.chatty ${args_}`;
-      const opts = {
-        env
-      };
-      return promisify(exec)(cmd, opts);
+      // Each path is its own argument: nothing here is read by a shell.
+      return promisify(execFile)('open', ['-b', 'com.chatcli.chatty', ...args_], {env});
     }
   }
 

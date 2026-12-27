@@ -78,7 +78,7 @@ function getPackageName(plugin: string) {
   const nameWithoutVersion = plugin.split('#')[0];
 
   if (isScoped) {
-    return `@${nameWithoutVersion.split('@')[1].replace('/', '%2f')}`;
+    return `@${nameWithoutVersion.split('@')[1].replace(/\//g, '%2f')}`;
   }
 
   return nameWithoutVersion.split('@')[0];

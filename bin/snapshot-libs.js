@@ -2,7 +2,6 @@ require('columnify');
 require('lodash');
 require('ms');
 require('parse-url');
-require('php-escape-shell');
 require('plist');
 require('redux-thunk');
 require('redux');

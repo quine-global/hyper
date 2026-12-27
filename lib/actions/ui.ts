@@ -1,8 +1,6 @@
 import {stat} from 'fs';
 import type {Stats} from 'fs';
 
-import {php_escapeshellcmd as escapeShellCmd} from 'php-escape-shell';
-
 import type {SSHDestination} from '../../typings/common';
 import {
   UI_FONT_SIZE_SET,
@@ -29,6 +27,7 @@ import rpc from '../rpc';
 import {getRootGroups} from '../selectors';
 import {isExecutable} from '../utils/file';
 import notify from '../utils/notify';
+import {quotePath} from '../utils/shell-path';
 import findBySession from '../utils/term-groups';
 
 import {requestSession, sendSessionData, setActiveSession} from './sessions';
@@ -264,7 +263,7 @@ export function openFile(path: string) {
           if (err) {
             notify('Unable to open path', `"${path}" doesn't exist.`, {error: err});
           } else {
-            let command = escapeShellCmd(path).replace(/ /g, '\\ ');
+            let command = quotePath(path);
             if (stats.isDirectory()) {
               command = `cd ${command}\n`;
             } else if (stats.isFile() && isExecutable(stats)) {

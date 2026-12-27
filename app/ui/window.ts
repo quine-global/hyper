@@ -152,7 +152,7 @@ export function newWindow(
     let argPath = process.argv[1];
     if (argPath && process.platform === 'win32') {
       if (/[a-zA-Z]:"/.test(argPath)) {
-        argPath = argPath.replace('"', sep);
+        argPath = argPath.replace(/"/g, sep);
       }
       argPath = normalize(argPath + sep);
     }

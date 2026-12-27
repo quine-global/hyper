@@ -91,9 +91,6 @@ importers:
       ora:
         specifier: 10.0.0
         version: 10.0.0
-      php-escape-shell:
-        specifier: 1.0.0
-        version: 1.0.0
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -3614,9 +3611,6 @@ packages:
   pe-library@0.4.1:
     resolution: {integrity: sha512-eRWB5LBz7PpDu4PUlwT0PhnQfTQJlDDdPa35urV4Osrm0t0AqQFGn+UIkU3klZvwJ8KPO3VbBFsXquA6p6kqZw==}
     engines: {node: '>=12', npm: '>=6'}
-
-  php-escape-shell@1.0.0:
-    resolution: {integrity: sha512-rrNvjYD37C/M0lSMgIPxMN4CBxG1DAhX1RdaPkT9cKO0Sg+ybDnEu0ae6H5W5BYMtsZUg0e1Aph21JlgMWMXsw==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -8333,8 +8327,6 @@ snapshots:
       minipass: 7.1.3
 
   pe-library@0.4.1: {}
-
-  php-escape-shell@1.0.0: {}
 
   picocolors@1.1.1: {}
 
