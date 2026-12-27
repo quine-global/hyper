@@ -68,7 +68,9 @@ jobs:
   macos:
     name: macOS x64 and arm64
     if: github.event_name != 'workflow_dispatch' || inputs.systems == 'all' || inputs.systems == 'macos'
-    runs-on: macos-latest
+    # The Intel image: it builds both architectures, and jobs for the arm64
+    # image (macos-latest) are often cancelled after 15 minutes without a runner.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

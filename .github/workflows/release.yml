@@ -91,7 +91,9 @@ jobs:
     name: macOS x64 and arm64
     needs: release-please
     if: needs.release-please.outputs.build == 'true'
-    runs-on: macos-latest
+    # The Intel image: it builds both architectures, and jobs for the arm64
+    # image (macos-latest) are often cancelled after 15 minutes without a runner.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     permissions:
       contents: write
