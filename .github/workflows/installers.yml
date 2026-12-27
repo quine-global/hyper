@@ -1,10 +1,33 @@
 name: Installers (test build)
 
-# Builds the installers of a branch for the systems chosen, without releasing
-# anything: they are kept as artifacts of the run for a week. For checking a
-# change to packaging before it reaches a release.
+# Builds the installers without releasing anything: they are kept as
+# artifacts of the run for a week. Runs when packaging changes (a pull
+# request or a push that touches what goes into the installers), so that a
+# release is never the first time the three systems build, and on demand for
+# any branch.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/installers.yml
+      - electron-builder.json
+      - builtin-plugins.json
+      - bin/ci/build.sh
+      - bin/after-pack.js
+      - bin/cp-snapshot.js
+      - bin/fetch-builtin-plugins.js
+      - build/**
+  pull_request:
+    paths:
+      - .github/workflows/installers.yml
+      - electron-builder.json
+      - builtin-plugins.json
+      - bin/ci/build.sh
+      - bin/after-pack.js
+      - bin/cp-snapshot.js
+      - bin/fetch-builtin-plugins.js
+      - build/**
   workflow_dispatch:
     inputs:
       systems:
@@ -23,7 +46,7 @@ concurrency:
 jobs:
   linux:
     name: Linux x64
-    if: inputs.systems == 'all' || inputs.systems == 'linux'
+    if: github.event_name != 'workflow_dispatch' || inputs.systems == 'all' || inputs.systems == 'linux'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -44,7 +67,7 @@ jobs:
 
   macos:
     name: macOS x64 and arm64
-    if: inputs.systems == 'all' || inputs.systems == 'macos'
+    if: github.event_name != 'workflow_dispatch' || inputs.systems == 'all' || inputs.systems == 'macos'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -66,7 +89,7 @@ jobs:
 
   windows:
     name: Windows x64 and arm64
-    if: inputs.systems == 'all' || inputs.systems == 'windows'
+    if: github.event_name != 'workflow_dispatch' || inputs.systems == 'all' || inputs.systems == 'windows'
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
