@@ -1,7 +1,7 @@
 [
   {
     "name": "chatcli-plugin",
-    "version": "0.2.0",
-    "integrity": "sha512-VjWYS17jasyTI22ZYrWZGiiYvK81xbzNSs41U7VGPxxsuwlS879Bz71okiTI2BF7xtBdU19LiM/5CnVrASX0Ng=="
+    "version": "0.3.1",
+    "integrity": "sha512-yMEqezZB+oR94FQgDQg8HVaG/obuig5dEjRlkCzpGIC1D6KsfMBX0mHRyS4MNsNamyWm6R6mWFTBTXel/3O64w=="
   }
 ]
