@@ -17,7 +17,16 @@ on:
       - bin/after-pack.js
       - bin/cp-snapshot.js
       - bin/fetch-builtin-plugins.js
+      - bin/download-mksnapshot.js
+      - bin/mk-snapshot.js
+      - bin/snapshot-libs.js
       - build/**
+      # Electron and everything packaged with it
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - app/package.json
+      - app/pnpm-lock.yaml
   pull_request:
     paths:
       - .github/workflows/installers.yml
@@ -27,7 +36,16 @@ on:
       - bin/after-pack.js
       - bin/cp-snapshot.js
       - bin/fetch-builtin-plugins.js
+      - bin/download-mksnapshot.js
+      - bin/mk-snapshot.js
+      - bin/snapshot-libs.js
       - build/**
+      # Electron and everything packaged with it
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - app/package.json
+      - app/pnpm-lock.yaml
   workflow_dispatch:
     inputs:
       systems:
