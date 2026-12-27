@@ -20,7 +20,6 @@
       ]
     }
   ],
-  "artifactName": "${productName}-${version}-${arch}.${ext}",
   "linux": {
     "icon": "build/icons",
     "category": "TerminalEmulator",
@@ -44,7 +43,7 @@
     }
   },
   "nsis": {
-    "artifactName": "${productName}-${version}.${ext}",
+    "artifactName": "Chatty-windows-setup.${ext}",
     "include": "build/win/installer.nsh",
     "oneClick": false,
     "perMachine": false,
@@ -58,7 +57,7 @@
         "arm64"
       ]
     },
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Chatty-mac-${arch}.${ext}",
     "category": "public.app-category.developer-tools",
     "entitlements": "./build/mac/entitlements.plist",
     "entitlementsInherit": "./build/mac/entitlements.plist",
@@ -95,26 +94,28 @@
       "NSFileProviderPresenceUsageDescription": "An application in Chatty wants to be informed when other apps access files that it manages.",
       "NSLocationUsageDescription": "An application in Chatty wants to access your location information.",
       "NSMicrophoneUsageDescription": "An application in Chatty wants to use your microphone.",
-      "NSMotionUsageDescription": "An application in Chatty wants to use the device’s accelerometer.",
+      "NSMotionUsageDescription": "An application in Chatty wants to use the device\u2019s accelerometer.",
       "NSNetworkVolumesUsageDescription": "An application in Chatty wants to access files on a network volume.",
       "NSPhotoLibraryUsageDescription": "An application in Chatty wants to access the photo library.",
       "NSRemindersUsageDescription": "An application in Chatty wants to access your reminders.",
       "NSRemovableVolumesUsageDescription": "An application in Chatty wants to access files on a removable volume.",
-      "NSSpeechRecognitionUsageDescription": "An application in Chatty wants to send user data to Apple’s speech recognition servers.",
+      "NSSpeechRecognitionUsageDescription": "An application in Chatty wants to send user data to Apple\u2019s speech recognition servers.",
       "NSSystemAdministrationUsageDescription": "The operation being performed by an application in Chatty requires elevated permission."
     },
     "darkModeSupport": true
   },
   "deb": {
     "compression": "bzip2",
-    "afterInstall": "./build/linux/after-install.tpl"
+    "afterInstall": "./build/linux/after-install.tpl",
+    "artifactName": "Chatty-linux-x64.deb"
   },
   "rpm": {
     "afterInstall": "./build/linux/after-install.tpl",
     "fpm": [
       "--rpm-rpmbuild-define",
       "_build_id_links none"
-    ]
+    ],
+    "artifactName": "Chatty-linux-x64.rpm"
   },
   "snap": {
     "confinement": "classic",
@@ -142,5 +143,11 @@
     "schemes": [
       "ssh"
     ]
+  },
+  "appImage": {
+    "artifactName": "Chatty-linux-x64.AppImage"
+  },
+  "pacman": {
+    "artifactName": "Chatty-linux-x64.pacman"
   }
 }

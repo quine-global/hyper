@@ -58,13 +58,13 @@ Baixe o instalador do seu sistema na
 
 | Sistema | Arquivo |
 |---|---|
-| macOS (Apple Silicon) | `Chatty-<versão>-mac-arm64.dmg` |
-| macOS (Intel) | `Chatty-<versão>-mac-x64.dmg` |
-| Windows (x64 e ARM64) | `Chatty-<versão>.exe` |
-| Debian, Ubuntu | `Chatty-<versão>-amd64.deb` |
-| Fedora, RHEL | `Chatty-<versão>-x86_64.rpm` |
-| Arch | `Chatty-<versão>-x64.pacman` |
-| Qualquer Linux | `Chatty-<versão>-x86_64.AppImage` |
+| macOS (Apple Silicon) | [`Chatty-mac-arm64.dmg`](https://github.com/diillson/chatty/releases/latest/download/Chatty-mac-arm64.dmg) |
+| macOS (Intel) | [`Chatty-mac-x64.dmg`](https://github.com/diillson/chatty/releases/latest/download/Chatty-mac-x64.dmg) |
+| Windows (x64 e ARM64) | [`Chatty-windows-setup.exe`](https://github.com/diillson/chatty/releases/latest/download/Chatty-windows-setup.exe) |
+| Debian, Ubuntu | [`Chatty-linux-x64.deb`](https://github.com/diillson/chatty/releases/latest/download/Chatty-linux-x64.deb) |
+| Fedora, RHEL | [`Chatty-linux-x64.rpm`](https://github.com/diillson/chatty/releases/latest/download/Chatty-linux-x64.rpm) |
+| Arch | [`Chatty-linux-x64.pacman`](https://github.com/diillson/chatty/releases/latest/download/Chatty-linux-x64.pacman) |
+| Qualquer Linux | [`Chatty-linux-x64.AppImage`](https://github.com/diillson/chatty/releases/latest/download/Chatty-linux-x64.AppImage) |
 
 Os instaladores ainda não têm assinatura de código, então o sistema pergunta
 antes da primeira abertura:
