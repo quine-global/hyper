@@ -9,6 +9,7 @@
     ".": {
       "release-type": "node",
       "package-name": "chatty",
+      "initial-version": "0.1.0",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
