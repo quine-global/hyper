@@ -48,20 +48,8 @@ async function main() {
   const outputBlobPath = `${baseDirPath}/cache/${npmConfigArch}`;
   await mkdirp(outputBlobPath);
 
-  let mksnapshotBinPath
-  if (process.platform === 'win32') {
-    mksnapshotBinPath = 
-      require.resolve(
-        path.join("electron-mksnapshot", "bin", "mksnapshot.exe")
-      );
-  } else {
-    mksnapshotBinPath = 
-      require.resolve(
-        path.join("electron-mksnapshot", "bin", "mksnapshot")
-      );
-  }
-
-  mksnapshotBinPath = path.dirname(mksnapshotBinPath);
+  // Where bin/download-mksnapshot.js put the tool.
+  const mksnapshotBinPath = path.join(baseDirPath, 'cache', 'mksnapshot');
 
   if (process.platform !== 'darwin') {
     const matchingDirs = crossArchDirs.map((dir) => `${mksnapshotBinPath}/${dir}`).filter((dir) => fs.existsSync(dir));
@@ -77,13 +65,15 @@ async function main() {
 
   console.log(`Generating startup blob in "${outputBlobPath}"`);
   const res = childProcess.execFileSync(
-    require.resolve(`electron-mksnapshot/bin/mksnapshot${process.platform === 'win32' ? '.exe' : ''}`),
+    path.join(mksnapshotBinPath, `mksnapshot${process.platform === 'win32' ? '.exe' : ''}`),
     [
       '--startup-src=' + snapshotScriptPath,
       '--startup-blob=' + startupBlobPath,
       `--target-arch=${archMap[process.env.npm_config_arch]}`,
       //'--v8-context-snapshot=' + v8SnapshotPath
-    ]
+    ],
+    // The tool also writes working files (static-roots.txt) where it runs.
+    {cwd: outputBlobPath}
   );
   console.log('result:', res.toString())
 }

@@ -44,6 +44,18 @@ import * as windowUtils from './utils/window-utils';
 
 const windowSet = new Set<BrowserWindow>([]);
 
+// A window asks the main process for one of its modules by a path relative to
+// this file (`remote.require('./plugins')`). Resolve it here: the remote
+// module's own lookup starts from the process entry point, which is no longer
+// this file on current Electron.
+// The event comes from @electron/remote, so Electron's typings do not know it.
+(app as NodeJS.EventEmitter).on(
+  'remote-require',
+  (event: {returnValue: unknown}, _webContents: unknown, moduleName: string) => {
+    event.returnValue = require(moduleName);
+  }
+);
+
 // expose to plugins
 app.config = config;
 app.plugins = plugins;
