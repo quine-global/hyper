@@ -1,6 +1,9 @@
 import {EventEmitter} from 'events';
+import {existsSync} from 'fs';
 import {dirname} from 'path';
 import {StringDecoder} from 'string_decoder';
+
+import {app} from 'electron';
 
 import defaultShell from 'default-shell';
 import type {IPty, IWindowsPtyForkOptions, spawn as npSpawn} from 'node-pty';
@@ -12,6 +15,7 @@ import {productName, version} from './package.json';
 import {getDecoratedEnv} from './plugins';
 import {isFlatpak} from './utils/flatpak';
 import {getFallBackShellConfig} from './utils/shell-fallback';
+import {resolveLang} from './utils/system-locale';
 
 const createNodePtyError = () =>
   new Error(
@@ -26,6 +30,27 @@ try {
 }
 
 const useConpty = config.getConfig().useConpty;
+
+// macOS keeps one folder per locale it can serve; elsewhere the name is taken as is.
+const isLocaleAvailable = (name: string) =>
+  process.platform !== 'darwin' || existsSync(`/usr/share/locale/${name}.UTF-8`);
+
+// The region format set in the system comes first, then its languages by preference.
+const getSystemLocales = (): string[] => {
+  const locales: string[] = [];
+  try {
+    // throws before the app is ready
+    locales.push(app.getSystemLocale());
+  } catch (_err) {
+    // the preferred languages below are enough
+  }
+  try {
+    locales.push(...app.getPreferredSystemLanguages());
+  } catch (_err) {
+    // resolveLang() has its own fallback
+  }
+  return locales.filter(Boolean);
+};
 
 // Max duration to batch session data before sending it to the renderer process.
 const BATCH_DURATION_MS = 16;
@@ -133,7 +158,7 @@ export default class Session extends EventEmitter {
       process.env['APPIMAGE'] && process.env['APPDIR'] ? shellEnvSync(_shell || defaultShell) : process.env;
     const baseEnv: Record<string, string> = {
       ...cleanEnv,
-      LANG: `${new Intl.DateTimeFormat().resolvedOptions().locale.replace(/-/, '_')}.UTF-8`,
+      LANG: resolveLang(cleanEnv, getSystemLocales(), isLocaleAvailable),
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',
       TERM_PROGRAM: productName,
