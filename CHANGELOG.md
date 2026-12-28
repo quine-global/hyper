@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/diillson/chatty/compare/v0.1.0...v0.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **session:** give the shell the language set in the system ([57b6b6c](https://github.com/diillson/chatty/commit/57b6b6c9e91f12f5cb4c99f107157f3cb46cf564))
+* **session:** give the shell the language set in the system ([592fec4](https://github.com/diillson/chatty/commit/592fec43903e4b999275336df7988eb46a4b5405))
+
 ## 0.1.0 (2026-12-27)
 
 
