@@ -25,7 +25,8 @@ podman builds it into `<dir>` without uploading.
 
 1. Run **Release** (`release.yml`) and pick the channel. It bumps the version
    on `canary` (canary: the next `-canary.N`; production: the same version
-   without `-canary.N`; or give one), tags it, and starts CI on the tag.
+   without `-canary.N`; or give one), tags it, and starts CI and the Flatpak
+   build on the tag. The Flatpak goes live by itself, without step 3.
 2. CI builds it into a draft GitHub release.
 3. Edit the draft's notes if you like (Sparkle shows them), then run
    **Publish release** (`publish.yml`) with the tag: it publishes the draft
@@ -35,7 +36,8 @@ podman builds it into `<dir>` without uploading.
    `DRY_RUN=1` runs it without publishing or pushing (its header lists the
    environment it needs).
 
-Pushing a `v…` tag by hand works too: CI picks it up the same way.
+Pushing a `v…` tag by hand works too: CI and the Flatpak build pick it up the
+same way.
 
 **Secrets:** `GH_RELEASE_TOKEN` (GitHub token, Contents read/write on
 quine-global/hyper), `SPARKLE_PRIVATE_KEY`, `HOMEBREW_TAP_SSH_KEY` (write

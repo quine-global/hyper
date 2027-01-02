@@ -1,8 +1,9 @@
 name: Release
 
 # Starts a release: bumps the version on canary, tags it, and starts CI on the
-# tag, which builds it into a draft GitHub release. Then run "Publish release"
-# (publish.yml). docs/releasing.md.
+# tag, which builds it into a draft GitHub release, and the Flatpak build
+# (flatpak.yml), which publishes to flatpak.quineglobal.com by itself. Then run
+# "Publish release" (publish.yml). docs/releasing.md.
 
 on:
   workflow_dispatch:
@@ -29,7 +30,9 @@ jobs:
           git -c user.name="Hyper release" -c user.email=noreply@quineglobal.com commit -qam "Release v$V"
           git tag "v$V" && git push -q origin HEAD:canary "v$V"
           # A workflow's own pushes start no workflows (Forgejo's loop guard),
-          # so start CI on the tag directly.
-          curl -fsS -o /dev/null -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/json" \
-            -d "{\"ref\": \"v$V\"}" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches"
+          # so start CI and the Flatpak build on the tag directly.
+          for w in ci.yml flatpak.yml; do
+            curl -fsS -o /dev/null -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/json" \
+              -d "{\"ref\": \"v$V\"}" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/$w/dispatches"
+          done
           echo "v$V tagged and building; when its draft release is ready, run Publish release."
