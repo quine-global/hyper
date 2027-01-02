@@ -79,7 +79,7 @@
     "typescript-json-schema": "0.68.0",
     "use-device-pixel-ratio": "^2.0.0",
     "uuid": "14.0.3",
-    "webpack-cli": "6.0.1"
+    "webpack-cli": "8.0.0"
   },
   "devDependencies": {
     "@ava/typescript": "^7.0.0",
